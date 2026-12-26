@@ -1,9 +1,9 @@
 <p align="center"><img src="media/paw.png" width="78" alt="Mewtip"></p>
 <h1 align="center">Mewtip</h1>
 <p align="center">一只跟着光标跑的 Mac 桌面小猫<br><em>A little cat that follows your Mac cursor.</em></p>
-<p align="center"><a href="https://github.com/xiaofengG0805/Mewtip/releases/download/v0.18.2/Mewtip-0.18.2-macOS-arm64.zip"><strong>下载 Mac 试用版</strong></a> · <a href="#安装">安装</a> · <a href="media/play.mp4">16 秒演示</a> · <a href="#english">English</a></p>
+<p align="center"><a href="https://github.com/xiaofengG0805/Mewtip/releases/download/v0.18.2/Mewtip-0.18.2-macOS-arm64.zip"><strong>下载 Mac 试用版</strong></a> · <a href="#安装">安装</a> · <a href="media/mewtip.mp4">12 秒演示 · MP4</a> · <a href="#english">English</a></p>
 
-![Mewtip 在桌面上走路、奔跑、跺脚和睡觉](media/poses.png)
+<p align="center"><a href="media/mewtip.mp4"><img src="media/mewtip.gif" width="900" alt="Mewtip 追随光标、跺脚、被拎起、打滚和吃小鱼干 · 12 秒循环演示"></a></p>
 
 挪动鼠标，小猫会转头看向你要去的地方，再小跑着追上来。停下来歇口气，它可能正在舔爪子，也可能已经睡着了。
 
@@ -21,6 +21,8 @@
 
 ## 陪它玩
 
+[16 秒看五种玩法](media/play.mp4) · [动作图解](media/poses.png)
+
 | 试一试 | 小猫会做什么 |
 | --- | --- |
 | 轻点左键或右键 | 用对应的前爪跺一下。 |
@@ -31,9 +33,11 @@
 
 系统指针保留，前台应用照常接收鼠标操作。使用触控板时，可以从爪印菜单点「陪它玩」预览五个动作。浏览网页时想让它安静一点，可以关掉「滚轮打滚」。
 
-<p align="center"><img src="media/play.png" width="660" alt="Mewtip 动作预览"></p>
+<p align="center"><a href="media/play.mp4"><img src="media/play.png" width="660" alt="Mewtip 动作预览，点击查看 16 秒演示"></a></p>
 
 ## English
+
+[Watch the 12-second cursor demo](media/mewtip.mp4) · [See five interactions](media/play.mp4)
 
 Mewtip is a little desktop cat for **Apple silicon Macs running macOS 14 or later**. Move your pointer and your cat trots after it. Take a break and it might stretch, groom a paw or curl up for a nap. Pick one of six coats and three follow speeds. Your pointer stays visible and your clicks still reach the app you’re using.
 
