@@ -1,11 +1,13 @@
 <p align="center"><img src="media/paw.png" width="78" alt="Mewtip"></p>
 <h1 align="center">Mewtip</h1>
 <p align="center">一只跟着光标跑的 Mac 桌面小猫<br><em>A little cat that follows your Mac cursor.</em></p>
-<p align="center"><a href="https://github.com/xiaofengG0805/Mewtip/releases/download/v0.19.3/Mewtip-0.19.3-macOS-arm64.zip"><strong>下载 Mac 试用版 0.19.3</strong></a> · <a href="#安装">安装</a> · <a href="media/mewtip.mp4">12 秒演示 · MP4</a> · <a href="#english">English</a></p>
+<p align="center"><a href="https://github.com/xiaofengG0805/Mewtip/releases/download/v0.19.3/Mewtip-0.19.3-macOS-arm64.zip"><strong>下载 Mac 试用版 0.19.3</strong></a> · <a href="#安装">安装</a> · <a href="BUILDING.md">源码与构建</a> · <a href="media/mewtip.mp4">12 秒演示 · MP4</a> · <a href="#english">English</a></p>
 
 <p align="center"><a href="media/mewtip.mp4"><img src="media/mewtip.gif" width="900" alt="Mewtip 追随光标、跺脚、被拎起、打滚和吃小鱼干 · 12 秒循环演示"></a></p>
 
 挪动鼠标，小猫会转头看向你要去的地方，再小跑着追上来。停下来歇口气，它可能正在舔爪子，也可能已经睡着了。
+
+灵感来自 Bitan Paul 的《Cat Cursor》，小猫的原型是我家的黑猫。
 
 ## 安装
 
@@ -44,11 +46,21 @@
 
 <p align="center"><a href="media/play.mp4"><img src="media/play.png" width="660" alt="Mewtip 动作预览，点击查看 16 秒演示"></a></p>
 
+## 开源与构建
+
+Mewtip 用 Swift 和 AppKit 编写。想看看它怎么跑起来，可以从[动作逻辑](Sources/Motion.swift)和[小猫绘制](Sources/Art.swift)读起。想在自己的 Mac 上编译，请看[构建与测试指南](BUILDING.md)。
+
+鼠标位置、按键和滚轮事件用于驱动小猫的动作。全屏隐藏会检查前台应用和窗口范围。这些处理都在本机完成，昵称和偏好保存在本机。
+
+代码采用 [GPL-3.0-only](LICENSE)，允许商用。分发时请遵守许可条款。音效来源、品牌与演示素材的说明见 [NOTICE](NOTICE.md)。
+
 ## English
 
 [Watch the 12-second cursor demo](media/mewtip.mp4) · [See five interactions](media/play.mp4)
 
 Mewtip is a little desktop cat for **Apple silicon Macs running macOS 14 or later**. Move your pointer and your cat trots after it. Take a break and it might stretch, groom a paw or curl up for a nap. Pick one of six coats and three follow speeds. Your pointer stays visible and your clicks still reach the app you’re using.
+
+Mewtip was inspired by Bitan Paul’s *Cat Cursor* and modeled on my own black cat.
 
 [Download Mewtip 0.19.3](https://github.com/xiaofengG0805/Mewtip/releases/download/v0.19.3/Mewtip-0.19.3-macOS-arm64.zip), unzip the file, then drag `Mewtip.app` to Applications. If upgrading, quit the previous version before replacing it. Choose a coat and a name when you first launch it. Click the menu bar paw → 打开面板… to open the control panel. The interface is in Chinese.
 
@@ -59,5 +71,9 @@ Mewtip is a little desktop cat for **Apple silicon Macs running macOS 14 or late
 This preview build uses an ad hoc signature. It hasn’t been notarized by Apple or tested on another Mac. macOS may block the first launch. Check the download source and file integrity before opening. [Apple’s guide to safely opening apps](https://support.apple.com/en-us/102445)
 
 Click to stamp a paw, drag and release gently to set your cat down, or flick and release to send it tumbling. Scroll up to roll left and down to roll right. Press the middle mouse button to offer a fish. Your cat will finish eating, then follow the pointer to its new position.
+
+[Explore the Swift source](Sources) · [Build and test](BUILDING.md#english) · [GPL-3.0-only](LICENSE) · [Credits and media](NOTICE.md)
+
+Pointer and scroll input, full-screen detection and preferences are handled on your Mac.
 
 [All releases](https://github.com/xiaofengG0805/Mewtip/releases) · [反馈问题 / Report an issue](https://github.com/xiaofengG0805/Mewtip/issues)
