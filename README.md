@@ -1,7 +1,7 @@
 <p align="center"><img src="media/paw.png" width="78" alt="Mewtip"></p>
 <h1 align="center">Mewtip</h1>
 <p align="center">一只跟着光标跑的 Mac 桌面小猫<br><em>A little cat that follows your Mac cursor.</em></p>
-<p align="center"><a href="https://github.com/xiaofengG0805/Mewtip/releases/download/v0.19.3/Mewtip-0.19.3-macOS-arm64.zip"><strong>下载 Mac 试用版 0.19.3</strong></a> · <a href="#安装">安装</a> · <a href="BUILDING.md">源码与构建</a> · <a href="media/mewtip.mp4">12 秒演示 · MP4</a> · <a href="#english">English</a></p>
+<p align="center"><a href="https://github.com/xiaofengG0805/Mewtip/releases/download/v0.19.3/Mewtip-0.19.3-macOS-arm64.zip"><strong>下载 Mac 试用版 0.19.3</strong></a> · <a href="INSTALL.md">图文安装与设置</a> · <a href="BUILDING.md">源码与构建</a> · <a href="media/mewtip.mp4">12 秒演示 · MP4</a> · <a href="#english">English</a></p>
 
 <p align="center"><a href="media/mewtip.mp4"><img src="media/mewtip.gif" width="900" alt="Mewtip 追随光标、跺脚、被拎起、打滚和吃小鱼干 · 12 秒循环演示"></a></p>
 
@@ -13,11 +13,17 @@
 
 **Apple 芯片 · macOS 14 或更高版本 · 中文界面**
 
-1. [下载 Mewtip 0.19.3](https://github.com/xiaofengG0805/Mewtip/releases/download/v0.19.3/Mewtip-0.19.3-macOS-arm64.zip)。[发行页](https://github.com/xiaofengG0805/Mewtip/releases/tag/v0.19.3)提供更新说明和 SHA-256 校验值。
-2. 解压后把 `Mewtip.app` 拖进「应用程序」。升级时先退出旧版，再替换应用。首次打开时选一种花色，给小猫起个名字。
-3. 在屏幕顶部点爪印，选「打开面板…」。Mewtip 常驻菜单栏，Dock 里没有图标。再次打开应用时，会回到已有的面板。
+1. [下载 Mewtip 0.19.3](https://github.com/xiaofengG0805/Mewtip/releases/download/v0.19.3/Mewtip-0.19.3-macOS-arm64.zip)，解压后把 `Mewtip.app` 拖进「应用程序」。升级时先退出旧版，再替换应用。[发行页](https://github.com/xiaofengG0805/Mewtip/releases/tag/v0.19.3)提供更新说明和 SHA-256 校验值。
+2. 从「应用程序」打开 Mewtip，选花色、起名字，点「领养它」。默认设置就能用。
+3. 点屏幕顶部的爪印 →「打开面板…」。Mewtip 常驻菜单栏，Dock 里没有图标。再次打开应用也能回到面板。
 
-> 这是本地签名的试用版，尚未经过 Apple 公证，也未在其他 Mac 验证。macOS 可能会阻止首次打开。遇到安全提醒，请先确认下载来源与文件完整性，并参阅 [Apple 的说明](https://support.apple.com/zh-cn/102445)。
+> **首次打开被拦截？** 这是本地签名的试用版，尚未经过 Apple 公证，也未在其他 Mac 上验证。
+>
+> 如果只提示无法验证开发者或无法检查应用，先[核对来源和安装包](INSTALL.md#首次打开被拦截)，确认可信后再按图操作。若提示已损坏、将损坏电脑或检测到恶意软件，请停止安装，参阅 [Apple 的说明](https://support.apple.com/zh-cn/102445)。
+
+<p align="center"><a href="INSTALL.md#首次打开被拦截"><img src="media/guide/security.png" width="660" alt="系统设置路径示意。仅在开发者无法验证或应用无法检查、确认来源可信且文件一致时，查看隐私与安全性中 Mewtip 的仍要打开选项"></a></p>
+
+**[查看完整图文指南](INSTALL.md)** · [领养小猫](INSTALL.md#领养小猫) · [找到菜单栏爪印](INSTALL.md#找到控制面板) · [音效、登录与全屏](INSTALL.md#常用设置)
 
 ## 给小猫换个样子
 
@@ -56,7 +62,7 @@ Mewtip 用 Swift 和 AppKit 编写。想看看它怎么跑起来，可以从[动
 
 ## English
 
-[Watch the 12-second cursor demo](media/mewtip.mp4) · [See five interactions](media/play.mp4)
+[Illustrated setup guide](INSTALL.md#english) · [Watch the 12-second cursor demo](media/mewtip.mp4) · [See five interactions](media/play.mp4)
 
 Mewtip is a little desktop cat for **Apple silicon Macs running macOS 14 or later**. Move your pointer and your cat trots after it. Take a break and it might stretch, groom a paw or curl up for a nap. Pick one of six coats and three follow speeds. Your pointer stays visible and your clicks still reach the app you’re using.
 
