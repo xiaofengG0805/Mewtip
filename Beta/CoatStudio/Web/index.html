@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<title>Mewtip · 花色定制（测试版）</title>
+<style>__STYLE__</style>
+</head>
+<body>
+<main id="app" aria-label="Mewtip 桌面小猫">
+  <header id="bar"></header>
+  <div id="workspace">
+    <section id="stage" aria-label="小猫预览">
+      <div id="illustration"><div class="sun"></div><canvas id="kitty" aria-label="当前小猫"></canvas><canvas id="guide" aria-hidden="true"></canvas>
+        <svg id="heart" viewBox="0 0 32 32" aria-hidden="true"><path fill="#f58970" d="M15.6 28C12.7 25.7 1 17.3 2.7 9.2S13.5 2.7 16.1 9C22.2-.8 32 4 29 12.9 26.9 19 19 26.3 15.6 28Z"/></svg>
+      </div>
+      <div id="reference"></div>
+      <div id="previewTools"></div>
+    </section>
+    <section id="panel" aria-labelledby="heading"></section>
+  </div>
+</main>
+<input id="upload" type="file" accept="image/*" hidden>
+<div id="status" role="status" aria-live="polite"></div>
+<dialog id="confirm" aria-labelledby="question"></dialog>
+<dialog id="lightbox" aria-label="参考照片"></dialog>
+<script>
+'use strict';
+__CAT__
+__INTERACTION__
+</script>
+</body></html>

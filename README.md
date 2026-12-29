@@ -27,6 +27,8 @@
 
 ## 给小猫换个样子
 
+> **[花色定制（测试版）](Beta/CoatStudio/)** 可以从照片生成花色，或自己调整颜色和花斑。需单独编译，退出后不保存，暂未接入桌面跟随。0.19.3 安装包仍使用预设花色。
+
 [首次领养](media/welcome.png)时可以选花色、起名字。以后想换花色、改名或调整大小，打开「外观」即可。点大猫试看动作，点右上角调色盘切换「奶油手账」和「薄荷掌机」。
 
 <p align="center"><a href="media/settings.png"><img src="media/settings.png" width="47%" alt="奶油手账主题的跟随与互动面板"></a> <a href="media/playground.png"><img src="media/playground.png" width="47%" alt="薄荷掌机主题的陪它玩面板"></a></p>
@@ -77,6 +79,8 @@ Mewtip was inspired by Bitan Paul’s *Cat Cursor* and modeled on my own black c
 This preview build uses an ad hoc signature. It hasn’t been notarized by Apple or tested on another Mac. macOS may block the first launch. Check the download source and file integrity before opening. [Apple’s guide to safely opening apps](https://support.apple.com/en-us/102445)
 
 Click to stamp a paw, drag and release gently to set your cat down, or flick and release to send it tumbling. Scroll up to roll left and down to roll right. Press the middle mouse button to offer a fish. Your cat will finish eating, then follow the pointer to its new position.
+
+**[Coat editor beta](Beta/CoatStudio/#english)** — Try photo-based or manual coat customization in a separate build. Designs last for one session. The beta is separate from the 0.19.3 desktop app.
 
 [Explore the Swift source](Sources) · [Build and test](BUILDING.md#english) · [GPL-3.0-only](LICENSE) · [Credits and media](NOTICE.md)
 

@@ -18,6 +18,10 @@ zsh build.sh
 
 构建时会运行运动自检、绘制各尺寸图标并执行本地签名。所有产物放在 `build/` 下。运行 `open build/Mewtip.app` 即可打开。要测试自己编译的版本，请先从菜单栏爪印退出旧版。两个版本共享偏好和单实例保护。
 
+## 花色定制（测试版）
+
+[单独构建花色编辑器](Beta/CoatStudio/)。在本仓库根目录运行 `python3 Beta/CoatStudio/build.py`。常规的 `zsh build.sh` 只构建桌面应用。两者可分开使用。
+
 ## 复测
 
 以下第一条命令运行五组模拟测试，无需启动桌面小猫。后两条命令用于已登录的图形会话，会短暂显示面板或领养动画。自检使用独立偏好，不修改登录项。
@@ -44,6 +48,8 @@ build/Mewtip.app/Contents/MacOS/Mewtip --check-adoption
 公开源码基于 0.19.3 构建 37。为方便分发，整理了目录、构建脚本和许可文件，并将面板自检中的示例昵称改为「豆包」。桌面动作、绘制和音效沿用发布版。自行编译的文件与已发布安装包的校验值会有不同。
 
 ## English
+
+The [coat editor beta](Beta/CoatStudio/#english) builds separately with `python3 Beta/CoatStudio/build.py`. The desktop build does not include it.
 
 Mewtip was inspired by Bitan Paul’s *Cat Cursor* and modeled on my own black cat.
 

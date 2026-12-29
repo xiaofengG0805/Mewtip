@@ -7,9 +7,11 @@ Mewtip is free software. You may use, modify and redistribute it under the
 Mewtip comes without warranty, including any implied warranty of
 merchantability or fitness for a particular purpose.
 
-The license covers the Swift sources, build and test scripts, app resources
-and documentation, subject to the separate notices below. The code draws
-the cat and generates the paw icon during the build.
+The license covers the Swift sources, build and test scripts, app resources,
+documentation and the standalone coat editor under `Beta/CoatStudio/`
+(including its HTML, CSS, JavaScript and pose data), subject to the separate
+notices below. The code draws the cat and generates the paw icon during the
+desktop build.
 
 ## Sounds
 
