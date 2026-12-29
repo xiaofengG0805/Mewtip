@@ -16,8 +16,10 @@ mkdir -p "$out/MacOS" "$out/Resources/Sounds" build/Paw.iconset
 cp Resources/Info.plist "$out/"
 cp Resources/Sounds/{meow,pat,land,roll,snack,purr}.wav Resources/Sounds/Credits.txt "$out/Resources/Sounds/"
 cp LICENSE NOTICE.md "$out/Resources/"
+python3 Beta/CoatStudio/build.py "$out/Resources/Studio.html" "$root/build/CoatPaths.swift"
 swiftc -target arm64-apple-macosx14.0 -O -module-cache-path "$root/build/ModuleCache" \
-    Sources/{Motion,Art,Preview,Sounds,PanelArt,Settings,Adoption,Play,SingleInstance,Desktop,main}.swift \
+    Beta/CoatStudio/{Vision,App}.swift "$root/build/CoatPaths.swift" \
+    Sources/{Motion,CustomCoat,Art,Preview,Sounds,PanelArt,Settings,Adoption,Play,SingleInstance,Desktop,main}.swift \
     -o "$out/MacOS/Mewtip"
 
 # --preview runs motion checks and generates the paw icon at each resolution.

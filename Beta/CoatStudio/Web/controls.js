@@ -2,7 +2,6 @@
 // Copyright (C) 2026 xiaofengG0805 and Mewtip contributors
 
 // 色块缩略图直接使用绘制器的路径。新加的云斑使用更清晰的轮廓，保留原来模板上的云纹。
-shapes.puff='M-.62 .58C-1.16 .44-1.13-.34-.7-.47C-.69-.91-.23-1.09 .09-.81C.46-1.06 .9-.7 .79-.32C1.18-.1 1 .55 .61 .57C.58 1 .06 1.09-.21 .83C-.4 1-.7 .84-.62 .58Z'
 const stampNames={round:'圆斑',puff:'云斑',heart:'爱心'}
 const zones={face:'脸上',body:'身上'}
 function stampIcon(shape,color='#493528',width=24){

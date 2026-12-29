@@ -1,7 +1,7 @@
 <p align="center"><img src="media/paw.png" width="78" alt="Mewtip"></p>
 <h1 align="center">Mewtip</h1>
 <p align="center">一只跟着光标跑的 Mac 桌面小猫<br><em>A little cat that follows your Mac cursor.</em></p>
-<p align="center"><a href="https://github.com/xiaofengG0805/Mewtip/releases/download/v0.19.3/Mewtip-0.19.3-macOS-arm64.zip"><strong>下载 Mac 试用版 0.19.3</strong></a> · <a href="INSTALL.md">图文安装与设置</a> · <a href="BUILDING.md">源码与构建</a> · <a href="media/mewtip.mp4">12 秒演示 · MP4</a> · <a href="#english">English</a></p>
+<p align="center"><a href="https://github.com/xiaofengG0805/Mewtip/releases/download/v0.19.4/Mewtip-0.19.4-macOS-arm64.zip"><strong>下载 Mac 试用版 0.19.4</strong></a> · <a href="INSTALL.md">图文安装与设置</a> · <a href="BUILDING.md">源码与构建</a> · <a href="media/mewtip.mp4">12 秒演示 · MP4</a> · <a href="#english">English</a></p>
 
 <p align="center"><a href="media/mewtip.mp4"><img src="media/mewtip.gif" width="900" alt="Mewtip 追随光标、跺脚、被拎起、打滚和吃小鱼干 · 12 秒循环演示"></a></p>
 
@@ -13,7 +13,7 @@
 
 **Apple 芯片 · macOS 14 或更高版本 · 中文界面**
 
-1. [下载 Mewtip 0.19.3](https://github.com/xiaofengG0805/Mewtip/releases/download/v0.19.3/Mewtip-0.19.3-macOS-arm64.zip)，解压后把 `Mewtip.app` 拖进「应用程序」。升级时先退出旧版，再替换应用。[发行页](https://github.com/xiaofengG0805/Mewtip/releases/tag/v0.19.3)提供更新说明和 SHA-256 校验值。
+1. [下载 Mewtip 0.19.4](https://github.com/xiaofengG0805/Mewtip/releases/download/v0.19.4/Mewtip-0.19.4-macOS-arm64.zip)，解压后把 `Mewtip.app` 拖进「应用程序」。升级时先退出旧版，再替换应用。[发行页](https://github.com/xiaofengG0805/Mewtip/releases/tag/v0.19.4)提供更新说明和 SHA-256 校验值。
 2. 从「应用程序」打开 Mewtip，选花色、起名字，点「领养它」。默认设置就能用。
 3. 点屏幕顶部的爪印 →「打开面板…」。Mewtip 常驻菜单栏，Dock 里没有图标。再次打开应用也能回到面板。
 
@@ -27,7 +27,9 @@
 
 ## 给小猫换个样子
 
-> **[花色定制（测试版）](Beta/CoatStudio/)** 可以从照片生成花色，或自己调整颜色和花斑。需单独编译，退出后不保存，暂未接入桌面跟随。0.19.3 安装包仍使用预设花色。
+**[花色定制（测试版）](Beta/CoatStudio/)** 已经放进「外观」里了。拖进一张猫咪照片，或点「自己捏一只」，调好后选「就用这只」。桌面上跟着鼠标跑的就是这只猫。
+
+可以保存一只「我的猫」，换回预设后也能再选它。想继续改，点「花色定制」→「编辑我的猫」。照片只在这台 Mac 上处理，应用只保存花色参数。浅色毛发和复杂斑纹有时会认错，可以手动修正。
 
 [首次领养](media/welcome.png)时可以选花色、起名字。以后想换花色、改名或调整大小，打开「外观」即可。点大猫试看动作，点右上角调色盘切换「奶油手账」和「薄荷掌机」。
 
@@ -70,7 +72,7 @@ Mewtip is a little desktop cat for **Apple silicon Macs running macOS 14 or late
 
 Mewtip was inspired by Bitan Paul’s *Cat Cursor* and modeled on my own black cat.
 
-[Download Mewtip 0.19.3](https://github.com/xiaofengG0805/Mewtip/releases/download/v0.19.3/Mewtip-0.19.3-macOS-arm64.zip), unzip the file, then drag `Mewtip.app` to Applications. If upgrading, quit the previous version before replacing it. Choose a coat and a name when you first launch it. Click the menu bar paw → 打开面板… to open the control panel. The interface is in Chinese.
+[Download Mewtip 0.19.4](https://github.com/xiaofengG0805/Mewtip/releases/download/v0.19.4/Mewtip-0.19.4-macOS-arm64.zip), unzip the file, then drag `Mewtip.app` to Applications. If upgrading, quit the previous version before replacing it. Choose a coat and a name when you first launch it. Click the menu bar paw → 打开面板… to open the control panel. The interface is in Chinese.
 
 - **外观** lets you rename your cat, change its coat and size, and preview an animation. Use the palette button to switch themes.
 - **跟随与互动** lets you preview each follow speed, customize mouse gestures, and adjust sound volume. Sounds are off by default. Open 登录与全屏 to enable launch at login or change when your cat hides in full screen.
@@ -80,7 +82,7 @@ This preview build uses an ad hoc signature. It hasn’t been notarized by Apple
 
 Click to stamp a paw, drag and release gently to set your cat down, or flick and release to send it tumbling. Scroll up to roll left and down to roll right. Press the middle mouse button to offer a fish. Your cat will finish eating, then follow the pointer to its new position.
 
-**[Coat editor beta](Beta/CoatStudio/#english)** — Try photo-based or manual coat customization in a separate build. Designs last for one session. The beta is separate from the 0.19.3 desktop app.
+**[Coat editor beta](Beta/CoatStudio/#english)** is built into Mewtip. Open **外观 → 花色定制**, drop in a photo or choose **自己捏一只** to start manually. Click **就用这只** to update your desktop cat. Mewtip saves one custom design locally. Select **我的猫** to switch back to it, or **编辑我的猫** to edit it. Photo analysis runs on your Mac. Only the coat settings are saved.
 
 [Explore the Swift source](Sources) · [Build and test](BUILDING.md#english) · [GPL-3.0-only](LICENSE) · [Credits and media](NOTICE.md)
 

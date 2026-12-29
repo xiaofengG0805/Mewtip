@@ -8,8 +8,8 @@ Mewtip comes without warranty, including any implied warranty of
 merchantability or fitness for a particular purpose.
 
 The license covers the Swift sources, build and test scripts, app resources,
-documentation and the standalone coat editor under `Beta/CoatStudio/`
-(including its HTML, CSS, JavaScript and pose data), subject to the separate
+documentation and the integrated coat editor under `Beta/CoatStudio/`
+(including its HTML, CSS, JavaScript, pose data and vector paths), subject to the separate
 notices below. The code draws the cat and generates the paw icon during the
 desktop build.
 

@@ -1,6 +1,6 @@
 # Mewtip 安装与首次设置
 
-[下载 Mac 版 0.19.3](https://github.com/xiaofengG0805/Mewtip/releases/download/v0.19.3/Mewtip-0.19.3-macOS-arm64.zip) · [首次打开被拦截](#首次打开被拦截) · [找到控制面板](#找到控制面板) · [常用设置](#常用设置) · [English](#english)
+[下载 Mac 版 0.19.4](https://github.com/xiaofengG0805/Mewtip/releases/download/v0.19.4/Mewtip-0.19.4-macOS-arm64.zip) · [首次打开被拦截](#首次打开被拦截) · [找到控制面板](#找到控制面板) · [常用设置](#常用设置) · [English](#english)
 
 **Apple 芯片 Mac · macOS 14 或更高版本 · 中文界面**
 
@@ -8,7 +8,7 @@
 
 ## 安装或升级
 
-1. 从[项目发行页](https://github.com/xiaofengG0805/Mewtip/releases/tag/v0.19.3)下载 **`Mewtip-0.19.3-macOS-arm64.zip`**。安装只需要这一个文件，带 `source` 的源码包可以跳过。
+1. 从[项目发行页](https://github.com/xiaofengG0805/Mewtip/releases/tag/v0.19.4)下载 **`Mewtip-0.19.4-macOS-arm64.zip`**。安装只需要这一个文件，带 `source` 的源码包可以跳过。
 2. 双击 ZIP 解压，把 **Mewtip.app** 拖到「访达」侧栏的「应用程序」。如果已自动解压，直接拖动应用即可。
 3. 在「应用程序」里双击 **Mewtip**。看到小猫就可以直接[领养](#领养小猫)。
 
@@ -18,7 +18,7 @@
 
 ## 首次打开被拦截
 
-0.19.3 是本地签名的试用版，尚未经过 Apple 公证，也未在其他 Mac 上验证。先看清系统提示。
+0.19.4 是本地签名的试用版，尚未经过 Apple 公证，也未在其他 Mac 上验证。先看清系统提示。
 
 - **提示应用已损坏、将损坏电脑或检测到恶意软件**，请停止安装，按[苹果的安全说明](https://support.apple.com/zh-cn/102445)处理。
 - **仅提示无法验证开发者，或 Apple 无法检查应用是否含恶意软件**，关闭提醒，核对安装包完整性。确认文件一致且信任来源后，再决定是否继续。
@@ -29,12 +29,12 @@
 保留原始 ZIP。如果它在「下载」文件夹里且没有改名，打开 Mac 的「终端」，粘贴下面这行并按回车。它只读取文件并计算校验值。
 
 ```sh
-shasum -a 256 "$HOME/Downloads/Mewtip-0.19.3-macOS-arm64.zip"
+shasum -a 256 "$HOME/Downloads/Mewtip-0.19.4-macOS-arm64.zip"
 ```
 
 如果 ZIP 放在其他位置，输入 `shasum -a 256` 后加一个空格，把 ZIP 拖进终端窗口，再按回车。
 
-输出开头的 64 位字符应与[发行页](https://github.com/xiaofengG0805/Mewtip/releases/tag/v0.19.3)中 **macOS-arm64.zip** 的 SHA-256 完全一致。校验值不符或来源不明时，请停止安装。校验只能确认文件与发布包一致。
+输出开头的 64 位字符应与[发行页](https://github.com/xiaofengG0805/Mewtip/releases/tag/v0.19.4)中 **macOS-arm64.zip** 的 SHA-256 完全一致。校验值不符或来源不明时，请停止安装。校验只能确认文件与发布包一致。
 
 </details>
 
@@ -65,6 +65,17 @@ shasum -a 256 "$HOME/Downloads/Mewtip-0.19.3-macOS-arm64.zip"
 
 **用默认设置就能开始。** 不需要预先开启「辅助功能」「输入监控」或「屏幕录制」。下面的选项都可以按需调整。
 
+### 花色定制（测试版）
+
+1. 打开面板的 **外观**。可以直接点六款预设，也可以点花色一栏右侧的 **花色定制**。安装包已包含这个功能。
+2. 拖入或选择一张光线均匀、能看清脸和花纹的单猫照片。花色认错时点「换花色」，也可以从首页的「自己捏一只」开始。
+3. 在「微调细节」里调整耳朵、眼睛、尾巴、局部特征和花斑。看看站立和坐下的效果，满意后点 **就用这只**，桌面小猫会跟着换装。
+4. 想换回上次的定制花色，在「外观」里点 **我的猫**。要接着改，点 **花色定制 → 编辑我的猫**。只保存一个定制花色，换成新设计前会请你确认。
+
+<p align="center"><a href="media/guide/coat-panel.png"><img src="media/guide/coat-panel.png" width="37%" alt="外观面板，花色定制按钮在六款预设右上方"></a> <a href="media/guide/coat-editor.png"><img src="media/guide/coat-editor.png" width="52%" alt="内置花色定制窗口，可拖入照片、自己捏一只或编辑我的猫"></a></p>
+
+照片在本机处理。Mewtip 只保存应用过的花色参数。关掉定制窗口后，参考照和未应用的修改不会保留。浅色、遮挡和复杂斑纹可能影响识别。
+
 ### 跟随速度与声音
 
 打开 **跟随与互动**，选一种速度，点「预览跟随」试试看。用触控板翻页时不想让小猫打滚，可以单独关闭「滚轮打滚」。
@@ -86,6 +97,7 @@ shasum -a 256 "$HOME/Downloads/Mewtip-0.19.3-macOS-arm64.zip"
 
 ## English
 
-1. On an **Apple silicon Mac running macOS 14 or later**, [download the app ZIP](https://github.com/xiaofengG0805/Mewtip/releases/download/v0.19.3/Mewtip-0.19.3-macOS-arm64.zip). Quit any older copy first. Unzip, drag Mewtip to Applications and launch it there.
-2. This ad hoc signed preview is not notarized by Apple and has not been tested on another Mac. Stop if macOS reports damage or malware. If macOS only says it cannot verify the developer or check the app, first verify the source and compare the ZIP’s SHA-256 with the [release](https://github.com/xiaofengG0805/Mewtip/releases/tag/v0.19.3). If you trust the app and choose to proceed, follow [Apple’s instructions](https://support.apple.com/en-us/102445) under **System Settings → Privacy & Security → Security → Open Anyway** for Mewtip.
+1. On an **Apple silicon Mac running macOS 14 or later**, [download the app ZIP](https://github.com/xiaofengG0805/Mewtip/releases/download/v0.19.4/Mewtip-0.19.4-macOS-arm64.zip). Quit any older copy first. Unzip, drag Mewtip to Applications and launch it there.
+2. This ad hoc signed preview is not notarized by Apple and has not been tested on another Mac. Stop if macOS reports damage or malware. If macOS only says it cannot verify the developer or check the app, first verify the source and compare the ZIP’s SHA-256 with the [release](https://github.com/xiaofengG0805/Mewtip/releases/tag/v0.19.4). If you trust the app and choose to proceed, follow [Apple’s instructions](https://support.apple.com/en-us/102445) under **System Settings → Privacy & Security → Security → Open Anyway** for Mewtip.
 3. Pick a coat and a name, then click **领养它**. Mewtip lives in the menu bar. Click the paw → **打开面板…** to open the panel. Open **跟随与互动** for speed, gestures and sound, then **登录与全屏** for login and full-screen options. Sound and launch at login are off by default.
+4. Under **外观 → 花色定制** (beta), choose a photo or start manually. Click **就用这只** to apply the design to your desktop cat. Mewtip keeps one design on this Mac. You can select **我的猫** or reopen the editor and click **编辑我的猫**. The photo and unapplied changes are discarded when the editor closes.

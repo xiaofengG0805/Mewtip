@@ -104,7 +104,7 @@ final class Companion:NSObject,NSApplicationDelegate {
 
     func savedChoices(reload:Bool=false)->(coat:Coat,mode:FollowMode,size:Int,wheel:Bool,name:String) {
         let prefs=check && reload ? UserDefaults(suiteName:testDomain)!:self.prefs
-        let coat=prefs.string(forKey:"coat").flatMap(Coat.init(rawValue:)) ?? .black
+        let coat=Coat.saved(in:prefs)
         let mode=prefs.string(forKey:"followMode").flatMap(FollowMode.init(rawValue:)) ?? .regular
         let size=prefs.object(forKey:"sizeIndex") as? Int ?? 1
         let name=PetName.normalized(prefs.string(forKey:"petName") ?? "")
@@ -228,7 +228,12 @@ final class Companion:NSObject,NSApplicationDelegate {
         if !check && link != nil {openSettings()}
         return false
     }
+    lazy var myCat = CustomCoat.saved(in:prefs)
     func setCoat(_ coat:Coat) {
+        if let design=coat.design {
+            prefs.set(design.data,forKey:CustomCoat.key)
+            myCat=design
+        }
         canvas.coat=coat
         canvas.needsDisplay=true
         prefs.set(coat.rawValue,forKey:"coat")
@@ -239,7 +244,10 @@ final class Companion:NSObject,NSApplicationDelegate {
     // A press that starts in Settings belongs to the native control until
     // release, even if a drag leaves that window. Never consume the event.
     private func trackLocal(_ e:NSEvent) {
-        guard let window=settings?.window,e.window===window else {observe(e);return}
+        guard let eventWindow=e.window,
+              eventWindow===settings?.window || eventWindow===settings?.studio?.window ||
+              (eventWindow.sheetParent != nil && eventWindow.sheetParent===settings?.studio?.window)
+        else {observe(e);return}
         switch e.type {
         case .leftMouseDown:localPress |= 1
         case .rightMouseDown:localPress |= 2
@@ -579,6 +587,10 @@ final class Companion:NSObject,NSApplicationDelegate {
         print("Settings press and drag isolation passed, next external click preserved")
     }
     private func pointerOverPreferences(_ point:CGPoint)->Bool {
+        if let studio=settings?.studio?.window,studio.isVisible,!studio.isMiniaturized {
+            if studio.isKeyWindow && studio.frame.contains(point) {return true}
+            if let sheet=studio.attachedSheet,sheet.frame.contains(point) {return true}
+        }
         guard let w=settings?.window,w.isVisible,w.isKeyWindow,!w.isMiniaturized else {return false}
         return w.frame.contains(point)
     }

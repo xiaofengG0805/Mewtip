@@ -138,8 +138,32 @@ private func drawSnack(_ c:CGContext,_ pose:IdlePose,_ side:F,_ mouth:CGPoint,_ 
 
 // All markings use the existing head, spine and tail coordinates. Coat
 // selection is a rendering choice and never resets the motion simulation.
-enum Coat: String, CaseIterable {
+enum Coat: Equatable {
     case black, ginger, cow, blue, snow, calico
+    case custom(CustomCoat)
+
+    // Adoption and the preset strip only list the six built-in coats.
+    static let allCases: [Coat] = [.black,.ginger,.cow,.blue,.snow,.calico]
+    var design: CustomCoat? {
+        if case .custom(let design) = self { return design }
+        return nil
+    }
+    var rawValue: String {
+        switch self {
+        case .black: return "black"
+        case .ginger: return "ginger"
+        case .cow: return "cow"
+        case .blue: return "blue"
+        case .snow: return "snow"
+        case .calico: return "calico"
+        case .custom: return "custom"
+        }
+    }
+    static func saved(in prefs: UserDefaults) -> Coat {
+        let id = prefs.string(forKey:"coat")
+        if id == "custom", let saved = CustomCoat.saved(in:prefs) { return .custom(saved) }
+        return allCases.first { $0.rawValue == id } ?? .black
+    }
     var title: String {
         switch self {
         case .black: return "黑猫"
@@ -148,6 +172,7 @@ enum Coat: String, CaseIterable {
         case .blue: return "蓝灰"
         case .snow: return "白猫"
         case .calico: return "三花"
+        case .custom: return "我的猫"
         }
     }
     var paint: FurColors {
@@ -158,6 +183,7 @@ enum Coat: String, CaseIterable {
         case .blue: return .blue
         case .snow: return .snow
         case .calico: return .calico
+        case .custom(let design): return design.paint
         }
     }
 }
@@ -171,7 +197,7 @@ struct FurColors {
     static let snow=FurColors(0xfffdf9,0xffffff,0xc2c2cd,0xe9ecf4,0xb6bfd1,0xf09f9f,0x8e96a8)
     static let calico=FurColors(0xfff9ef,0xfffcf3,0x352d32,0xf7e7da,0xc4afb0,0xe38382,0x9e877b)
     static let marmalade=color(0xef8b36), cream=color(0xffdfa5), belly=color(0xffce84)
-    private init(_ base:Int,_ top:Int,_ pattern:Int,_ light:Int,_ dark:Int,_ ear:Int,_ edge:Int=0xfffdf6) {
+    init(_ base:Int,_ top:Int,_ pattern:Int,_ light:Int,_ dark:Int,_ ear:Int,_ edge:Int=0xfffdf6) {
         body=color(base);crown=color(top);marking=color(pattern)
         near=color(light);far=color(dark);innerEar=color(ear);line=color(edge)
     }
@@ -191,6 +217,7 @@ private extension Coat {
         case .cow: return t>0.82 ? paint.crown:paint.marking
         case .blue,.snow: return paint.body
         case .calico: return t>0.84 ? paint.crown:(t>0.48 ? FurColors.marmalade:paint.marking)
+        case .custom(let design): return design.tailColor(t)
         default: return base
         }
     }
@@ -288,7 +315,7 @@ private extension Coat {
             c.drawLinearGradient(g,start:pt(mid.x,mid.y-10),end:pt(mid.x,mid.y+10),
                                  options:[.drawsBeforeStartLocation,.drawsAfterEndLocation])
             oval(c,head.x,head.y+2.1,30.8,26.5,color(snow ? 0x939fb9:0x374256,0.20))
-        case .black:break
+        case .black,.custom:break
         }
     }
 
@@ -626,11 +653,11 @@ func drawCat(_ c:CGContext,_ m:Motion,_ size:F,coat:Coat = .black,
             knots[j]=uncoiled
         }
     }
-    let paint=coat.paint, classic=coat == .black
-    let body=paint.body, fur=paint.crown,eye=CatInk.iris
+    let paint=coat.paint, classic=coat == .black, design=coat.design
+    let body=paint.body, fur=paint.crown,eye=design?.eye ?? CatInk.iris
     let outline=classic ? white:paint.line
     let reachingFur=classic ? CatInk.foreleg:paint.near
-    let lightFace=coat == .snow || coat == .ginger
+    let lightFace=coat == .snow || coat == .ginger || design?.light == true
     let patched=coat == .cow || coat == .calico
     let flight=run*active*ease((-bob-1.35)/1.75)
     let altitude=(m.presented.y-m.pos.y)/size
@@ -660,12 +687,12 @@ func drawCat(_ c:CGContext,_ m:Motion,_ size:F,coat:Coat = .black,
         return classic ? CGColor(srgbRed:0.066-0.033*shade,green:0.066-0.033*shade,blue:0.094-0.04*shade,alpha:1):paint.leg(shade)
     }
     let leftLeg=legTint(-1),rightLeg=legTint(1)
-    var reaching=[(CGPoint,CGPoint,CGPoint,F)]()
+    var reaching=[(CGPoint,CGPoint,CGPoint,F,CGColor?)]()
     let steps=FurSegment.steps
     var strokes=[FurSegment]()
     strokes.reserveCapacity(7*steps)
     struct ProjectedLeg {
-        let start:Int,toe:CGPoint,palm:F,pressure:F,far:F,tint:CGColor
+        let start:Int,toe:CGPoint,palm:F,pressure:F,far:F,tint:CGColor,sock:CGColor?
     }
     func projectLeg(_ j:Int)->ProjectedLeg {
         let front=j>=2,dir:F=j%2==0 ? -1:1
@@ -743,10 +770,11 @@ func drawCat(_ c:CGContext,_ m:Motion,_ size:F,coat:Coat = .black,
         let visibleArm=1-ease(0.55*dir*a+0.56*(1-b)-0.12)
         let freePaw=near ? max(mood.pin,0.94*mood.reach):0
         let palm=front ? max(held*visibleArm,arch*0.77,lift,foreFold,washing,freePaw):0
-        if palm>0 {reaching.append((p,k,toe,palm))}
+        let sock=design?.sock(j,far)
+        if palm>0 {reaching.append((p,k,toe,palm,sock))}
         let start=strokes.count
         FurSegment.append(to:&strokes,p,k,heel,front ? 12.4:14.4,front ? 8.55:9.3,7.1)
-        return ProjectedLeg(start:start,toe:toe,palm:palm,pressure:action.contact,far:far,tint:colorLeg)
+        return ProjectedLeg(start:start,toe:toe,palm:palm,pressure:action.contact,far:far,tint:colorLeg,sock:sock)
     }
     let legs=(a<0 ? [0,2,1,3]:[1,3,0,2]).map(projectLeg)
     let back=2.35+hop-0.85*run-3.4*gather+1.4*s
@@ -812,13 +840,18 @@ func drawCat(_ c:CGContext,_ m:Motion,_ size:F,coat:Coat = .black,
         drawSnack(c,mood,nest,mouth,line)
         for leg in legs {
             if leg.palm>0 {put(leg.toe,8.5+2.3*leg.pressure,6.7-0.8*leg.pressure,leg.tint)}
-            paintArc(leg.start,leg.tint)
-            put(leg.toe,mix(8.2+1.3*turn-1.45*leg.far,8.1,held),6.55-0.7*leg.far*(1-held),coat == .ginger ? FurColors.cream:leg.tint)
+            let clip = !line && leg.sock != nil ? CGMutablePath() : nil
+            paintArc(leg.start,leg.tint,clip:clip)
+            put(leg.toe,mix(8.2+1.3*turn-1.45*leg.far,8.1,held),6.55-0.7*leg.far*(1-held),
+                leg.sock ?? (coat == .ginger ? FurColors.cream:leg.tint))
+            if let clip, let tone=leg.sock {design?.cuff(c,clip,leg.toe,tone)}
         }
         let torso = !line && !classic ? CGMutablePath():nil
         paintArc(trunk,body,clip:torso)
         paintArc(trunk+steps,body,clip:torso)
-        if let torso {
+        if let torso, let design {
+            design.flank(c,clip:torso,hip:pelvis,chest:chest,sit:seated)
+        } else if let torso {
             coat.flank(c,clip:torso,hip:pelvis,spine:spine,chest:chest,head:head,root:root)
         }
         // The fold at the nape converges at the pointer, behind the lowered head.
@@ -840,7 +873,7 @@ func drawCat(_ c:CGContext,_ m:Motion,_ size:F,coat:Coat = .black,
         }
         // Use the same wrist and toe marks on both sides of the face mask.
         // The pad turns as it comes around the outside of the whiskers.
-        func frontPad(_ toe:CGPoint) {
+        func frontPad(_ toe:CGPoint,_ sock:CGColor?) {
             let turn=mood.wipe
             c.saveGState()
             c.translateBy(x:toe.x,y:toe.y)
@@ -848,7 +881,7 @@ func drawCat(_ c:CGContext,_ m:Motion,_ size:F,coat:Coat = .black,
             let shade=(32+9*turn)/255
             let tint=classic ? CGColor(srgbRed:shade,green:shade,blue:shade+10/255,alpha:1)
                 : (coat == .ginger ? FurColors.cream:fur)
-            put(.zero,8.6-0.7*turn,6.8+0.35*turn,tint)
+            put(.zero,8.6-0.7*turn,6.8+0.35*turn,sock ?? tint)
             let side=1-2*ease((turn+0.38*mood.sweep)/0.66)
             for j:F in [-1,1] {
                 c.move(to:pt(1.3*j,2.6*side))
@@ -858,7 +891,7 @@ func drawCat(_ c:CGContext,_ m:Motion,_ size:F,coat:Coat = .black,
             }
             c.restoreGState()
         }
-        for (p,k,toe,lift) in reaching where !line {
+        for (p,k,toe,lift,sock) in reaching where !line {
             c.saveGState()
             if lift<1 {
                 c.setAlpha(ease(lift))
@@ -868,7 +901,7 @@ func drawCat(_ c:CGContext,_ m:Motion,_ size:F,coat:Coat = .black,
                 c.beginTransparencyLayer(in:box,auxiliaryInfo:nil)
             }
             arc(p,k,toe,9.7,7.1,6.45,reachingFur)
-            frontPad(toe)
+            frontPad(toe,sock)
             if lift<1 {c.endTransparencyLayer()}
             c.restoreGState()
         }
@@ -897,12 +930,14 @@ func drawCat(_ c:CGContext,_ m:Motion,_ size:F,coat:Coat = .black,
             c.move(to:pt(-7,0));c.addQuadCurve(to:pt(3.3,-15.1),control:pt(-0.1,-14.8))
             c.addCurve(to:pt(5.45,7),control1:pt(5.9,-15.5),control2:pt(6,-1))
             c.closePath()
-            let ear=patched ? (coat == .calico && dir>0 ? FurColors.marmalade:paint.marking):fur
+            let outer=patched ? (coat == .calico && dir>0 ? FurColors.marmalade:paint.marking):fur
+            let ear=(dir>0 ? design?.right:design?.left) ?? outer
+            let inner=(dir>0 ? design?.innerRight:design?.innerLeft) ?? paint.innerEar
             c.setFillColor(line ? outline:ear)
             if line {c.setStrokeColor(outline);c.setLineWidth(rim);c.drawPath(using:.fillStroke)}
             else {
                 c.fillPath()
-                fillPath(c,[pt(-3,-2),pt(3,-10.1),pt(4,1.6)],paint.innerEar.copy(alpha:max(0,(0.55+0.4*b)*(1-held*ease(-b*1.3))))!)
+                fillPath(c,[pt(-3,-2),pt(3,-10.1),pt(4,1.6)],inner.copy(alpha:max(0,(0.55+0.4*b)*(1-held*ease(-b*1.3))))!)
             }
             c.restoreGState()
         }
@@ -913,7 +948,8 @@ func drawCat(_ c:CGContext,_ m:Motion,_ size:F,coat:Coat = .black,
         put(.zero,30.8,26.1,fur)
         if !line {
             oval(c,0,1.35,30.65,23.9,body)
-            coat.mask(c,side:a,front:b)
+            if let design {design.mask(c,side:a,front:b,y:faceY)}
+            else {coat.mask(c,side:a,front:b)}
             if held>0 && b<0 {
                 c.saveGState(); c.setAlpha(held*ease(-b))
                 // From behind, a nape crease and a rounded crown replace the muzzle.
@@ -998,12 +1034,12 @@ func drawCat(_ c:CGContext,_ m:Motion,_ size:F,coat:Coat = .black,
         }
         c.restoreGState()
         // During a face wash the same wrist passes in front of the cheek.
-        if !line && mood.wipe>0, let (p,k,toe,_) = reaching.last {
+        if !line && mood.wipe>0, let (p,k,toe,_,sock) = reaching.last {
             c.saveGState()
             c.setAlpha(ease(mood.wipe/0.32))
             c.beginTransparencyLayer(auxiliaryInfo:nil)
             arc(p,k,toe,9.7,7.1,6.45,reachingFur)
-            frontPad(toe)
+            frontPad(toe,sock)
             c.endTransparencyLayer();c.restoreGState()
         }
         func beginTailLayer() {

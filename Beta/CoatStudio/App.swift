@@ -24,46 +24,85 @@ final class VisionChannel: NSObject, WKScriptMessageHandlerWithReply {
     }
 }
 
-@main final class PhotoApp:NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDelegate, NSWindowDelegate {
-    private var window:NSWindow!
-    private var view:WKWebView!
-    private let channel=VisionChannel()
-    private let page=Bundle.main.url(forResource:"Studio",withExtension:"html")!
-    static func main(){
-        let app=NSApplication.shared, delegate=PhotoApp()
-        app.setActivationPolicy(.regular)
-        app.delegate=delegate
-        withExtendedLifetime(delegate){app.run()}
+// Keep the WebKit handlers independent of the window's lifetime. Closing
+// the editor drops its private data store, including the reference image.
+private final class StudioChannel: NSObject, WKScriptMessageHandlerWithReply {
+    weak var studio: CoatStudio?
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage,
+                               replyHandler: @escaping (Any?, String?) -> Void) {
+        guard let studio, let owner = studio.companion, message.frameInfo.isMainFrame,
+              message.webView === studio.view, let action = message.body as? [String: String] else {
+            replyHandler(nil, "Invalid request"); return
+        }
+        switch action["action"] {
+        case "load":
+            replyHandler(owner.myCat.map { String(decoding: $0.data, as: UTF8.self) } ?? "", nil)
+            return
+        case "apply":
+            guard let json = action["skin"], json.utf8.count <= 16384,
+                  let design = CustomCoat(data: Data(json.utf8)) else {
+                replyHandler(nil, "Invalid coat"); return
+            }
+            owner.setCoat(.custom(design))
+        case "close": break
+        default: replyHandler(nil, "Unknown action"); return
+        }
+        replyHandler(true, nil)
+        DispatchQueue.main.async { [weak studio] in studio?.close() }
     }
-    func applicationDidFinishLaunching(_ notification:Notification){
-        let menu=NSMenu(),appItem=NSMenuItem(),sub=NSMenu()
-        menu.addItem(appItem);appItem.submenu=sub
-        sub.addItem(withTitle:"关闭窗口",action:#selector(NSWindow.performClose(_:)),keyEquivalent:"w")
-        sub.addItem(withTitle:"退出花色定制测试版",action:#selector(NSApplication.terminate(_:)),keyEquivalent:"q")
-        NSApp.mainMenu=menu
-        let cfg=WKWebViewConfiguration()
-        cfg.websiteDataStore=WKWebsiteDataStore.nonPersistent()
-        cfg.userContentController.addScriptMessageHandler(channel,contentWorld:.page,name:"mewtipVision")
-        let frame=NSRect(x:0,y:0,width:1032,height:622)
-        view=WKWebView(frame:frame,configuration:cfg)
+}
+
+final class CoatStudio: NSWindowController, WKUIDelegate, WKNavigationDelegate, NSWindowDelegate {
+    fileprivate weak var companion: Companion?
+    private let page: URL
+    let view: WKWebView
+    var onClose: (() -> Void)?
+
+    init?(_ app: Companion, parent: NSWindow) {
+        guard let url = Bundle.main.url(forResource: "Studio", withExtension: "html") else { return nil }
+        page = url
+        companion = app
+        let config = WKWebViewConfiguration()
+        config.websiteDataStore = .nonPersistent()
+        let bridge = StudioChannel()
+        config.userContentController.addScriptMessageHandler(VisionChannel(),contentWorld:.page,name:"mewtipVision")
+        config.userContentController.addScriptMessageHandler(bridge,contentWorld:.page,name:"mewtipStudio")
+        let area = parent.screen?.visibleFrame ?? parent.frame
+        let w = min(1032,max(721,area.width-32)), h = min(622,max(525,area.height-62))
+        let frame = NSRect(x:0,y:0,width:w,height:h)
+        view = WKWebView(frame:frame,configuration:config)
+        let panel = NSWindow(contentRect:frame,styleMask:[.titled,.closable,.resizable,.miniaturizable],
+                             backing:.buffered,defer:false)
+        super.init(window:panel)
+        bridge.studio = self
         view.uiDelegate=self;view.navigationDelegate=self
         view.allowsBackForwardNavigationGestures=true
-        window=NSWindow(contentRect:frame,styleMask:[.titled,.closable,.resizable,.miniaturizable],backing:.buffered,defer:false)
-        window.title="Mewtip · 花色定制（测试版）"
-        window.contentMinSize=NSSize(width:721,height:525)
-        window.contentView=view;window.delegate=self;window.isReleasedWhenClosed=false
-        window.center()
-        window.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps:true)
+        panel.title="Mewtip · 花色定制（测试版）"
+        panel.contentMinSize=NSSize(width:721,height:525)
+        panel.contentView=view;panel.delegate=self;panel.isReleasedWhenClosed=false
+        panel.collectionBehavior=[.moveToActiveSpace,.fullScreenAuxiliary]
+        let centered = NSRect(x:area.midX-w/2,y:area.midY-panel.frame.height/2,width:w,height:panel.frame.height)
+        panel.setFrame(panel.constrainFrameRect(centered,to:parent.screen),display:false)
         view.loadFileURL(page,allowingReadAccessTo:page)
     }
-    func applicationShouldTerminateAfterLastWindowClosed(_ sender:NSApplication)->Bool{true}
+    required init?(coder:NSCoder) { fatalError() }
+    func present() {
+        if window?.isMiniaturized == true { window?.deminiaturize(nil) }
+        window?.makeKeyAndOrderFront(nil)
+    }
+    func windowWillClose(_ notification:Notification) {
+        view.stopLoading()
+        view.configuration.userContentController.removeAllScriptMessageHandlers()
+        view.uiDelegate=nil;view.navigationDelegate=nil
+        onClose?()
+        onClose=nil
+    }
     func webView(_ webView:WKWebView,decidePolicyFor action:WKNavigationAction,decisionHandler:@escaping(WKNavigationActionPolicy)->Void){
         guard let url=action.request.url,url.isFileURL,url.standardizedFileURL.path==page.standardizedFileURL.path else{decisionHandler(.cancel);return}
         decisionHandler(.allow)
     }
     func webView(_ webView:WKWebView,runOpenPanelWith parameters:WKOpenPanelParameters,initiatedByFrame frame:WKFrameInfo,completionHandler:@escaping([URL]?)->Void) {
-        guard frame.isMainFrame else{completionHandler(nil);return}
+        guard frame.isMainFrame,let window else{completionHandler(nil);return}
         let picker=NSOpenPanel()
         picker.allowedContentTypes=[.image]
         picker.canChooseDirectories=false;picker.allowsMultipleSelection=false

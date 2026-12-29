@@ -316,6 +316,26 @@ private final class PanelBackdrop:NSView {
     }
 }
 
+private final class CoatAction:PanelButton {
+    override func draw(_ dirtyRect:NSRect) {
+        guard let c=NSGraphicsContext.current?.cgContext else {return}
+        let p=PanelInk(self),active=state == .on
+        let box=WelcomeArt.rect(1,1,bounds.width-2,bounds.height-2,p.game ? 6:14)
+        WelcomeArt.patch(c,box,color(active ? p.chosen:p.rail))
+        if pressed || hover {WelcomeArt.patch(c,box,color(p.ink,pressed ? 0.12:0.06))}
+        if tag==1 {
+            WelcomeArt.textLine(c,active ? "✓ 我的猫":"我的猫",bounds.midX,bounds.midY,12,p.ink,"Semibold")
+        } else {
+            WelcomeArt.textLine(c,"花色定制",38,bounds.midY,12.5,p.ink,"Semibold")
+            WelcomeArt.patch(c,WelcomeArt.rect(71,6,42,18,p.game ? 4:9),color(p.marker))
+            WelcomeArt.textLine(c,"测试版",92,bounds.midY,10.5,p.markerInk,"Medium")
+            c.setLineJoin(.round);c.setLineCap(.round)
+            c.addLines(between:[pt(122,11),pt(126,15),pt(122,19)])
+            stroke(c,color(p.secondary),1.5)
+        }
+    }
+}
+
 private final class DesktopButton:PanelButton {
     override func draw(_ dirtyRect:NSRect) {
         guard let c=NSGraphicsContext.current?.cgContext else {return}
@@ -521,6 +541,9 @@ final class CatSettings:NSWindowController,NSWindowDelegate,NSTextFieldDelegate 
     private var panelTracking:NSTrackingArea?
     private weak var app:Companion?
     private var coats=[ChoiceButton](),modes=[ChoiceButton]()
+    private(set) var studio:CoatStudio?
+    private let customize=CoatAction(frame:NSRect(x:386,y:260,width:138,height:30))
+    private let mine=CoatAction(frame:NSRect(x:297,y:260,width:84,height:30))
     private let sizeControl=PanelStrip(294,406,34,[(.size(0),74),(.size(1),74),(.size(2),74)])
     private let wheel=PanelSwitch(382)
     private let soundSwitch=PanelSwitch(426)
@@ -617,6 +640,16 @@ final class CatSettings:NSWindowController,NSWindowDelegate,NSTextFieldDelegate 
             parent.addSubview(view)
         }
         title(preferences,"花色",265)
+        customize.title="花色定制（测试版）"
+        customize.toolTip="选一张照片，或自己捏一只"
+        customize.target=self;customize.action=#selector(openStudio)
+        mine.title="我的猫";mine.tag=1;mine.isHidden=true
+        mine.toolTip="换回上次定制的小猫"
+        mine.target=self;mine.action=#selector(useMine)
+        for button in [mine,customize] {
+            button.setAccessibilityLabel(button.title)
+            preferences.addSubview(button)
+        }
         for (i,coat) in Coat.allCases.enumerated() {
             let frame=NSRect(x:25+i*84,y:295,width:78,height:87)
             let button=ChoiceButton(.coat(coat),frame)
@@ -816,6 +849,8 @@ final class CatSettings:NSWindowController,NSWindowDelegate,NSTextFieldDelegate 
         play.sync(coat:coat,name:app.petName,wheel:app.wheelEnabled,tap:app.tapEnabled,lift:app.liftEnabled)
         reflectName()
         for button in coats {button.choose(Coat.allCases[button.tag]==coat)}
+        mine.isHidden=app.myCat == nil
+        mine.choose(coat.design != nil)
         for button in modes {button.choose(FollowMode.allCases[button.tag]==mode)}
         sizeControl.select(app.sizeIndex)
         wheel.state=app.wheelEnabled ? .on:.off
@@ -885,6 +920,26 @@ final class CatSettings:NSWindowController,NSWindowDelegate,NSTextFieldDelegate 
         if action == #selector(NSResponder.insertNewline(_:)) {saveName();return true}
         if action == #selector(NSResponder.cancelOperation(_:)) {discardName();return true}
         return false
+    }
+    @objc private func useMine() {
+        if let design=app?.myCat {app?.setCoat(.custom(design))}
+    }
+    @objc private func openStudio() {
+        if let studio {studio.present();return}
+        guard let app,let window else {return}
+        guard let editor=CoatStudio(app,parent:window) else {
+            let alert=NSAlert()
+            alert.messageText="花色定制资源缺失"
+            alert.informativeText="请重新安装完整的 Mewtip。现有花色已保留。"
+            alert.beginSheetModal(for:window)
+            return
+        }
+        studio=editor
+        editor.onClose={ [weak self] in
+            self?.studio=nil
+            self?.present()
+        }
+        editor.present()
     }
     @objc private func setCoat(_ sender:ChoiceButton) {app?.setCoat(Coat.allCases[sender.tag])}
     @objc private func setMode(_ sender:ChoiceButton) {
@@ -1033,6 +1088,30 @@ final class CatSettings:NSWindowController,NSWindowDelegate,NSTextFieldDelegate 
 
 // The self-check uses isolated preferences and real AppKit controls.
 extension CatSettings {
+    private func checkCustomizedCoat(_ owner:Companion) {
+        precondition(owner.check && mine.isHidden && Bundle.main.url(forResource:"Studio",withExtension:"html") != nil)
+        let sample = ##"{"id":2,"eye":"#DDA112","base":"#FFFCF4","er":"#552E10","marks":[{"where":"face","x":-7,"y":-5,"r":5,"c":"#24232B","shape":"puff"}],"features":{"socks":{"on":true,"mask":2,"color":"#452918","cut":"sock"}},"image":"discard"}"##
+        let design=CustomCoat(data:Data(sample.utf8))!
+        precondition(!String(decoding:design.data,as:UTF8.self).contains("discard"))
+        precondition(design.sock(3,0) != nil && design.sock(2,0) == nil)
+        precondition(CustomCoat(data:Data(sample.replacingOccurrences(of:"puff",with:"unknown").utf8))==nil)
+        precondition(CustomCoat(data:Data(sample.replacingOccurrences(of:"#DDA112",with:"invalid").utf8))==nil)
+        let old=owner.canvas.coat
+        owner.setCoat(.custom(design))
+        precondition(!mine.isHidden && mine.state == .on && preview.coat == .custom(design))
+        precondition(follow.coat == preview.coat && play.coat == preview.coat && owner.savedChoices(reload:true).coat == preview.coat)
+        precondition(!coats.contains(where:{$0.state == .on}))
+        coats[0].performClick(nil)
+        precondition(owner.canvas.coat == .black && mine.state == .off && !mine.isHidden)
+        mine.performClick(nil)
+        precondition(owner.canvas.coat == .custom(design))
+        owner.prefs.removeObject(forKey:CustomCoat.key)
+        precondition(owner.savedChoices(reload:true).coat == .black)
+        owner.myCat=nil
+        owner.setCoat(old)
+        precondition(mine.isHidden)
+        print("Custom coat passed: saved design only, live views, preset return and missing data fallback")
+    }
     func checkControls(_ owner:Companion,export folder:String?) {
         // --check does not activate the app. Make visibility a verified
         // test condition before expecting any enabled animation clocks.
@@ -1257,6 +1336,7 @@ extension CatSettings {
                   coats.filter({$0.state == .on}).count==1,button.state == .on,
                   owner.prefs.string(forKey:"coat")==owner.canvas.coat.rawValue else {exit(11)}
         }
+        checkCustomizedCoat(owner)
         capture("settings-calico",.darkAqua)
         precondition(timer==nil && previewTime==nil)
         exposePanel()

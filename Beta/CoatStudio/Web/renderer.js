@@ -39,11 +39,8 @@ function tube(path,x,y,X,Y,d){
  path.closePath()
 }
 const bands=data=>{let p=new Path2D();data.forEach(row=>tube(p,...row));return p}
-const shapes={
- cloud:'M-.94 -.14 C-1.07 -.55 -.54 -.97 -.21 -.88 C.14 -1.14 .82 -.94 .83 -.53 C1.22 -.16 .93 .35 .69 .45 C.55 .96 .08 1.02 -.26 .76 C-.64 1.07 -1.22 .4 -.94 -.14 Z',
- round:'M-.96 -.32 C-.76 -1.01 .16 -1.09 .69 -.67 C1.2 -.26 1.04 .56 .43 .83 C-.27 1.1 -.75 .8 -.91 .38 C-1 .18 -1.04 -.1 -.96 -.32Z',
- heart:'M0 -.53 C-.57 -1.33 -1.44 -.4 -.74 .25 L0 .96 L.74 .25 C1.44 -.4 .57 -1.33 0 -.53Z'
-}
+const paths=__PATHS__
+const shapes={cloud:paths.cloud,round:paths.round,heart:paths.heart,puff:paths.puff}
 function stamp(m){
  const p=new Path2D(),mat=new DOMMatrix().translate(m.x,m.y).scale(m.r)
  p.addPath(new Path2D(shapes[m.shape]),mat);return p
@@ -79,15 +76,7 @@ function makeGeometry(p){
 }
 const geometry=poses.map(makeGeometry)
 // 局部花色采用头部、躯干、爪子各自的局部坐标。所有路径都受轮廓约束。
-const detailShapes={
- forehead:new Path2D('M-.1 -10 C.5 -8.9 2.3 -7.2 3 -6.5 Q3.5 -6 2.9 -5.5 Q1.2 -4.2 .2 -2.4 Q0 -2 -.4 -2.7 C-1 -4 -2.2 -4.8 -3.2 -5.8 Q-3.6 -6.3 -2.9 -6.9 C-2 -7.4 -1.2 -8.5 -.1 -10Z'),
- bridge:new Path2D('M0 -5.7 C1.3 -4.3 .9 .7 1.9 2.9 C2.7 4.7 6.5 5.9 6.9 8.2 C7.4 10.7 3.1 11.4 .2 10.1 C-3.4 11.8 -7.4 10.5 -6.9 8.3 C-6.6 6.3 -3.2 5 -2.2 3.2 C-1.1 1.4 -1.4 -3.9 0 -5.7Z'),
- chin:new Path2D('M-9 12 Q-8.3 9.7 -6.8 8.8 C-4.4 7.6 -2.1 8.4 0 8.5 C3 8.7 5.8 7.4 7.7 9 Q9.1 10.4 9.1 13.8 L-9 15.1Z'),
- bibStand:new Path2D('M2 -2 C.5 3 3.8 7.4 6 8.6 L5.5 9.9 Q7.8 10 8.6 11.6 L9.4 13 Q12 12 13.7 10.1 L14.3 11.2 C15 8.8 20.8 8.4 21.8 2.6 L25 -7 L5 -7Z'),
- bibSit:new Path2D('M2.1 -6 C-2.5 -1.4 -.1 3.6 1.8 5.4 L1.2 6.6 Q3.2 7.1 4.9 10.3 L5.6 11.9 Q8.5 10.4 10.3 8.1 L11.2 9.1 C12.1 6.8 17.3 4.7 17 -5.8Z'),
- tummy:new Path2D('M-17 14 C-14.7 8.3 -12.8 5.6 -6.6 5.35 C-2 5.2 1 5.5 5 4.1 C10 2.4 13.6 4.9 14.8 10.6 L16 19 H-18Z'),
- sock:new Path2D('M-8 -5 Q-4.4 -7.8 -1.6 -7.2 Q1.9 -6.4 3.5 -7.9 L7.8 -6.6 L8 6 H-8Z')
-}
+const detailShapes=Object.fromEntries(Object.entries(paths).map(([k,v])=>[k,new Path2D(v)]))
 // 双耳是否跟随底毛是一组状态。第一次单独上色时，保留另一只耳朵当时的颜色。
 const isEar=key=>key==='el'||key==='er'
 const earsFollowBase=sk=>sk.el==null&&sk.er==null
@@ -102,7 +91,6 @@ for(const sk of starters){
  delete sk.paw
  sk.marks.forEach((m,i)=>m.key='preset-'+i)
 }
-detailShapes.toe=new Path2D('M-8 -3.1 Q-3 -4.8 1 -3.7 Q5 -3 8 -4 L8 6 H-8Z')
 function drawCat(canvas,skin,index=0,opts={}){
  const main=opts.main,bench=opts.small, w=opts.w||canvas.clientWidth,h=opts.h||canvas.clientHeight
  if(w<1||h<1)return
@@ -211,7 +199,7 @@ function drawCat(canvas,skin,index=0,opts={}){
    ctx.save();ctx.clip(g.body);transform(g.torsoFrame)
    fill(ell(0,12,21,6.7),bib)
    for(let X of (skin.detail?[-12,-7.6,-3.2,1.2,5.6]:[-10,2])){ctx.save();ctx.translate(X,-12);if(skin.detail)ctx.scale(.72,1)
-     fill(new Path2D('M-2 -3 L2 -3 Q4 8 2 10 Q-1 8 -2 -3'),stripe);ctx.restore()}
+     fill(detailShapes.tabby,stripe);ctx.restore()}
    ctx.restore()
  }
  // 模板与新增花斑使用同一组可编辑路径，固定特征始终在其上。
@@ -250,7 +238,7 @@ function drawCat(canvas,skin,index=0,opts={}){
    ctx.save();ctx.clip(g.head)
    for(const j of (skin.detail?[-2,-1,0,1,2]:[-1,0,1])){
      ctx.save();ctx.translate((skin.detail?3.4:5)*j+3*a,-13);ctx.rotate(.13*j)
-     ctx.scale(skin.detail?.6:1,j===0?1:.83);fill(new Path2D('M-1.83 -3 L1.83 -3 Q1.63 8.5 0 8.7 Q-1.63 8.5 -1.83 -3'),stripe)
+     ctx.scale(skin.detail?.6:1,j===0?1:.83);fill(detailShapes.brow,stripe)
      ctx.restore()
    }
    ctx.restore()
@@ -261,7 +249,7 @@ function drawCat(canvas,skin,index=0,opts={}){
    if(skin.id===6||skin.detail){
      for(const dir of [-1,1])for(const y of [-1,2]){
        ctx.save();ctx.scale(dir,1);ctx.translate(10.8,y);ctx.rotate(-.25)
-       fill(new Path2D('M-1 0 Q4 -2 7 -1 L7 1 Q2 2 -1 0'),stripe);ctx.restore()
+       fill(detailShapes.cheek,stripe);ctx.restore()
      }
    }
    ctx.restore()

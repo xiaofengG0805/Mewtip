@@ -21,30 +21,28 @@ const brand=`<div class="brand"><svg class="paw" viewBox="0 0 26 24" fill="curre
 const btn=(id,label,cls='',attr='')=>`<button type="button" class="${cls}" data-do="${id}" ${attr}>${label}</button>`
 const titled=t=>`title="${t}" aria-label="${t}"`
 const press=b=>`aria-pressed="${b}"`
-let rootId=0, saved=null, pose=0, night=false, small=false, part='eye', mode='color', spot=0, geometryView, moving, notice, openFileId=0
+const studio=window.webkit.messageHandlers.mewtipStudio
+let saved=null, pose=0, night=false, small=false, part='eye', mode='color', spot=0, geometryView, moving, notice, openFileId=0
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
 // 每条入口独立保存草稿，每种花色记录各自的细节。
 const series=skin=>({skin:clone(skin),past:[],future:[],baseline:clone(skin)})
 function branch(id,image=null,drawing=null){return {id,image,variants:{[id]:series(drawing||starters[id])}}}
 const drafts={manual:null,photo:null,mine:null}
 const routes={
-  main:{page:'main'}, home:{page:'home',up:'main',label:'返回主面板'},
+  home:{page:'home',up:'close',label:'返回主面板'},
   manual:{page:'pick',flow:'manual',up:'home',label:'返回首页',more:'manualEdit'},
   photo:{page:'pick',flow:'photo',up:'home',label:'返回首页',more:'photoEdit'},
-  mine:{page:'pick',flow:'mine',up:'main',label:'返回主面板',more:'mineEdit'},
   photoPick:{page:'correct',flow:'photo',up:'photo',label:'返回结果'},
-  minePick:{page:'correct',flow:'mine',up:'mine',label:'返回结果'},
   manualEdit:{page:'edit',flow:'manual',up:'manual',label:'返回选色'},
   photoEdit:{page:'edit',flow:'photo',up:'photo',label:'返回结果'},
-  mineEdit:{page:'edit',flow:'mine',up:'mine',label:'返回选色'}
+  mineEdit:{page:'edit',flow:'mine',up:'home',label:'返回首页'}
 }
-let route,trail=[],pending,historyAvailable=true
+let route='home',trail=[],pending,historyAvailable=true
 const screen=()=>routes[route]
 const draft=()=>drafts[screen().flow]
 const edit=()=>draft().variants[draft().id]
 const skinName=skin=>skin.base===(skin.originalBase||starters[skin.id].base)?(skin.photoType||coatNames[skin.id]):'自定花色'
-const mySkin=()=>rootId==='mine'?saved.skin:starters[rootId]
-const displayed=()=>screen().flow?edit().skin:route==='home'?starters[1]:mySkin()
+const displayed=()=>screen().flow?edit().skin:saved?.skin||starters[1]
 function message(text=''){
   clearTimeout(notice);$('#status').textContent=text
   if(text)notice=setTimeout(()=>message(),2400)
@@ -65,7 +63,7 @@ function display(path,initial=false){
   for(const el of document.querySelectorAll('dialog[open]'))el.close()
   message()
   const end=path.at(-1),flow=routes[end]?.flow
-  if(!routes[end]||(flow&&!drafts[flow]))path=[flow==='mine'?'main':'home']
+  if(!routes[end]||(flow&&!drafts[flow]))path=['home']
   if(routes[end]?.page==='edit'&&drafts[flow]?.unresolved)path=path.slice(0,-1)
   trail=[...path];route=trail.at(-1)
   if(route!==end)record(true)
@@ -80,37 +78,24 @@ function root(next){display([next]);record(true)}
 function back(){
   const dest=screen().up
   if(!dest||pending)return
+  if(dest==='close'){
+    studio.postMessage({action:'close'}).catch(()=>message('请点窗口左上角关闭'))
+    return
+  }
   if(!historyAvailable||history.state?.sessionKey!==sessionKey||trail.at(-2)!==dest){root(dest);return}
   const path=trail.slice(0,-1)
   pending=setTimeout(()=>{display(path);record(true)},220)
   try{history.back()}catch{display(path);record(true)}
 }
-// 结束时退回定制入口之前再写新页，防止后退连续出现同一页或重新打开旧草稿。
-let afterTravel
-function leaveFlow(to,commit){
-  const parent=to==='main'?'home':'main'
-  const i=Math.max(0,trail.lastIndexOf(parent))
-  const fallback=()=>{
-    afterTravel=null
-    commit()
-    root(to)
-    if(to==='main')message('已选用「我的猫」')
-  }
-  if(!historyAvailable||history.state?.sessionKey!==sessionKey||trail.length<2){fallback();return}
-  afterTravel=()=>{
-    afterTravel=null
-    commit()
-    const push=trail[i]!==to
-    display(push&&to==='home'?['main','home']:[to])
-    record(!push)
-    if(to==='main')message('已选用「我的猫」')
-  }
-  pending=setTimeout(fallback,320)
-  try{history.go(i-trail.length+1)}catch{fallback()}
+// Clear the current branch only. Back and forward cannot revive deleted drafts.
+function restartBranch(flow){
+  drafts[flow]=null
+  if(!historyAvailable||trail.length<2){root('home');return}
+  pending=setTimeout(()=>root('home'),320)
+  try{history.go(1-trail.length)}catch{root('home')}
 }
 window.addEventListener('popstate',e=>{
   if(e.state?.sessionKey!==sessionKey)return
-  if(afterTravel){afterTravel();return}
   const overlay=document.querySelector('dialog[open]')
   if(overlay){
     overlay.close()
@@ -124,7 +109,7 @@ document.addEventListener('keydown',e=>{
 })
 function header(){
   const s=screen()
-  const label=route==='mineEdit'&&draft()?.image?'返回结果':s.label
+  const label=s.label
   bar.innerHTML=(s.up?btn('back',icon('back',17,2.3)+label,'back','aria-keyshortcuts="Escape"'):'')+brand+
     (s.flow?btn('restart',icon('restart',16)+'重新定制','utility',`title="清除当前草稿，回到定制首页"`):
     route==='home'?`<span class="private">${icon('lock',15)}仅在本机处理</span>`:'')
@@ -157,7 +142,7 @@ function paint(){
   canvas.setAttribute('aria-label',`${skinName(skin)}，${pose?'坐下':'站立'}`)
   for(const c of document.querySelectorAll('[data-mini]')){
     const k=c.dataset.mini
-    const variant=k==='mine'?saved.skin:draft()?.variants[k]?.skin||starters[k]
+    const variant=draft()?.variants[k]?.skin||starters[k]
     drawCat(c,variant,1,{icon:true})
   }
 }
@@ -165,7 +150,6 @@ function render(){header();reference();previewTools();body()}
 function body(){
   previewSpot=null;hoverKey='';clearPreview()
   switch(screen().page){
-    case 'main':mainPanel();break
     case 'home':homePanel();break
     case 'pick':if(isResult())photoResult();else picker();break
     case 'correct':correction();break
@@ -181,14 +165,9 @@ function cards(ids,selected){
     btn('coat',`<canvas data-mini="${i}" aria-hidden="true"></canvas>${skinName(draft()?.variants[i]?.skin||starters[i])}<span class="tick">${icon('check',13,3)}</span>`,'card',`${press(i===selected)} data-id="${i}" title="以${coatNames[i]}为基础"`)).join('')}</div></div>`
 }
 const finish=()=>btn('use',icon('check',18,2.4)+'就用这只','btn accent')
-function mainPanel(){
-  panel.innerHTML=title('小猫花色')+cards([0,1,2,3,4,5],rootId)+
-    `<div class="foot">${saved?`<div class="customSlot">${btn('saved','<canvas data-mini="mine" aria-hidden="true"></canvas>我的猫','btn',press(rootId==='mine'))}${btn('modify',icon('edit',17)+'编辑','btn')}${btn('home',icon('plus',16)+'新定制','btn')}</div>`:
-    btn('home',icon('photo',19)+'照片定制'+icon('next',15),'btn')}</div>`
-}
 function homePanel(){
   const resume=drafts.photo
-  panel.innerHTML=title('定制你的小猫')+
+  panel.innerHTML=title('定制你的小猫',saved?btn('modify',icon('edit',15)+'编辑我的猫','small soft'):'')+
     `<div class="mainArea photoEntry">${resume?btn('resume','继续上次的照片定制'+icon('next',16),'small soft'):''}${btn('choose',`<span class="badge">${icon('photo',31,1.75)}</span><span class="dropText">拖入一张猫咪照片</span><span class="hint">选一张能看清脸和花纹的单猫照</span><span class="btn accent link">选择照片</span>`,'dropzone',titled('选择照片'))}</div>`+
     `<div class="foot">${btn('manual',`<span>${icon('cat',20)}自己捏一只</span><span>${drafts.manual?'<small>继续上次</small>':''}${icon('next',16)}</span>`,'btn manual')}</div>`
 }
@@ -330,15 +309,18 @@ function ask(title,text,label,ok){
 function restart(){
   const flow=screen().flow
   ask('重新定制？','这份草稿会被清除。已经用上的小猫会保留。','重新定制',()=>{
-    leaveFlow('home',()=>{drafts[flow]=null})
+    restartBranch(flow)
   })
 }
+let applying=false
 function useCat(){
-  const chosen={skin:clone(edit().skin),image:draft().image}
-  const save=()=>leaveFlow('main',()=>{
-    drafts[screen().flow]=null;drafts.mine=null
-    saved=chosen;rootId='mine'
-  })
+  const skin=JSON.stringify(edit().skin)
+  const save=async()=>{
+    if(applying)return
+    applying=true
+    try{await studio.postMessage({action:'apply',skin})}
+    catch{applying=false;message('暂时无法应用花色，原来的小猫已保留')}
+  }
   if(saved&&screen().flow!=='mine')ask('替换「我的猫」？','定制位只能放一只小猫。替换后，之前的定制会被覆盖。','替换',save)
   else save()
 }
@@ -362,25 +344,22 @@ for(const el of document.querySelectorAll('dialog'))el.addEventListener('click',
 })
 function chooseCoat(id){
   if(screen().page==='correct'){setMatch(id);return}
-  if(route==='main')rootId=id
-  else{
-    draft().id=id
-    draft().variants[id]??=series(starters[id])
-  }
+  draft().id=id
+  draft().variants[id]??=series(starters[id])
   body()
 }
 document.addEventListener('click',e=>{
   const target=e.target.closest('button[data-do]')
-  if(!target||target.disabled||pending)return
+  if(!target||target.disabled||pending||applying)return
   const key=target.dataset.do, old=route, isKeyboard=e.detail===0
   if(['back','manual','adjust','use','restart','home','modify'].includes(key)){openFileId++;endScan()}
   const index=target.dataset.id, color=target.dataset.ink
   const operate={
-    back,home:()=>enter('home'),manual:()=>{drafts.manual??=branch(0);enter('manual')},
+    back,manual:()=>{drafts.manual??=branch(0);enter('manual')},
     choose:()=>$('#upload').click(),resume:()=>enter('photo'),enlarge:showPhoto,
-    modify:()=>{drafts.mine??=Object.assign(branch(saved.skin.id,saved.image,saved.skin),{fromSaved:true,first:saved.skin.id});enter('mine')},
-    cancelFix:back,fix:()=>enter(screen().flow==='mine'?'minePick':'photoPick'),original:()=>setMatch(draft().first),
-    adjust:()=>enter(screen().more),coat:()=>chooseCoat(Number(index)),saved:()=>chooseCoat('mine'),
+    modify:()=>{drafts.mine??=branch(saved.skin.id,null,saved.skin);enter('mineEdit')},
+    cancelFix:back,fix:()=>enter('photoPick'),original:()=>setMatch(draft().first),
+    adjust:()=>enter(screen().more),coat:()=>chooseCoat(Number(index)),
     restart,use:useCat,ok:()=>{$('#confirm').close();continuation()},cancel:()=>$('#confirm').close(),close:()=>$('#lightbox').close(),
     features:()=>openFeatures(),feature:()=>selectFeature(target.dataset.feat),
     toggleFeature:()=>selectFeature(target.dataset.toggle,true),cut:()=>changeFeature({cut:target.dataset.cut}),
@@ -421,8 +400,18 @@ document.addEventListener('click',e=>{
   }
 })
 /* include highlight.js */
-display(['main'],true);record(true)
-display(['main','home'],true);record()
+async function startStudio(){
+  try{
+    const json=await studio.postMessage({action:'load'})
+    if(json){
+      const skin=JSON.parse(json)
+      skin.marks.forEach((mark,i)=>mark.key='saved-'+i)
+      saved={skin}
+    }
+    display(['home'],true);record(true)
+  }catch{message('定制页打开失败，请关闭窗口后再试')}
+}
+startStudio()
 const resizePreview=new ResizeObserver(()=>{paint();featureSamples();drawMaps()})
 resizePreview.observe(stage);resizePreview.observe(panel)
 })()

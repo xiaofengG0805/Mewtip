@@ -6,7 +6,7 @@
 
 ## 在 Mac 上编译
 
-使用 Apple 芯片 Mac、macOS 14 或更新版本，在原生 arm64 终端里操作。需要带 Swift 编译器和 macOS SDK 的 Xcode 或 Command Line Tools。本次使用 Apple Swift 6.3.1。没有第三方包依赖。
+使用 Apple 芯片 Mac、macOS 14 或更新版本，在原生 arm64 终端里操作。需要带 Swift 编译器和 macOS SDK 的 Xcode 或 Command Line Tools。构建时还需要 Python 3.9 或更高版本，仅用标准库。本次使用 Apple Swift 6.3.1。没有第三方包依赖。
 
 如果已解压源码包，进入包含 `build.sh` 的目录，跳过前两行。
 
@@ -20,7 +20,7 @@ zsh build.sh
 
 ## 花色定制（测试版）
 
-[单独构建花色编辑器](Beta/CoatStudio/)。在本仓库根目录运行 `python3 Beta/CoatStudio/build.py`。常规的 `zsh build.sh` 只构建桌面应用。两者可分开使用。
+运行上面的命令即可得到一个完整的 Mewtip.app。[编辑器](Beta/CoatStudio/)使用随应用打包的离线页面、系统 WebKit 和 Apple Vision。[构建脚本](Beta/CoatStudio/build.py)从同一份 [paths.json](Beta/CoatStudio/Web/paths.json) 生成网页预览和 Swift 绘制路径。[CustomCoat.swift](Sources/CustomCoat.swift) 校验并保存花色，桌面跟随和面板共用绘制代码。安装成品无需 Python。
 
 ## 复测
 
@@ -45,11 +45,11 @@ build/Mewtip.app/Contents/MacOS/Mewtip --check-adoption
 | [Desktop.swift](Sources/Desktop.swift) · [SingleInstance.swift](Sources/SingleInstance.swift) | 全屏隐藏、登录设置、重复启动保护 |
 | [Preview.swift](Sources/Preview.swift) | 图标生成、运动回放与自检 |
 
-公开源码基于 0.19.3 构建 37。为方便分发，整理了目录、构建脚本和许可文件，并将面板自检中的示例昵称改为「豆包」。桌面动作、绘制和音效沿用发布版。自行编译的文件与已发布安装包的校验值会有不同。
+本版为 0.19.4，构建号 38。自行编译的文件与已发布安装包的校验值可能不同。
 
 ## English
 
-The [coat editor beta](Beta/CoatStudio/#english) builds separately with `python3 Beta/CoatStudio/build.py`. The desktop build does not include it.
+The [coat editor beta](Beta/CoatStudio/#english) ships inside Mewtip. The build uses Python 3.9+ (standard library only) to generate the offline editor and Swift paths from the same vector artwork. No Python installation is needed to run the app.
 
 Mewtip was inspired by Bitan Paul’s *Cat Cursor* and modeled on my own black cat.
 
@@ -59,4 +59,4 @@ Use an Apple silicon Mac running macOS 14 or later, a native arm64 shell, and Xc
 2. Quit any running copy before using `open build/Mewtip.app`. Builds share preferences and a single-instance lock.
 3. Run `zsh Tests/check.sh` for simulated gestures, full-screen rules, display layouts, cross-display feeding and stress tests. For the panel and adoption checks, use the two executable commands above in a logged-in graphical session. Keep the test windows visible. They use isolated preferences.
 
-The published source is based on 0.19.3 build 37. It reorganizes the build, includes license files and uses a generic nickname in the panel self-test. Local builds will have a different checksum from the original download.
+This source builds Mewtip 0.19.4 (38). Checksums of local builds may differ from the published download.

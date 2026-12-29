@@ -2,19 +2,14 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 xiaofengG0805 and Mewtip contributors
 
-"""Build the standalone, offline Mac coat editor. The desktop app is untouched."""
+"""Compile the local editor page and shared vector shapes for Mewtip."""
 import json
-import platform
-import plistlib
-import shutil
-import subprocess
+import re
+import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[1]
-BUILD = ROOT / "build"
 WEB = HERE / "Web"
-NAME = "Mewtip 花色定制（测试版）"
 
 
 def resource(filename):
@@ -27,11 +22,12 @@ def replace_one(text, token, value):
     return text.replace(token, value)
 
 
-def assemble_page():
+def assemble_page(paths):
     poses = json.loads(resource("poses.json"))
     if len(poses) != 2:
         raise ValueError("Expected standing and sitting poses")
     renderer = replace_one(resource("renderer.js"), "__POSES__", json.dumps(poses))
+    renderer = replace_one(renderer, "__PATHS__", json.dumps(paths))
     for module in ("sampling", "regions", "patches", "coat"):
         renderer += "\n" + resource(f"{module}.js")
 
@@ -47,49 +43,42 @@ def assemble_page():
     return replace_one(page, "__INTERACTION__", ui)
 
 
-def build():
-    if platform.system() != "Darwin" or platform.machine() != "arm64":
-        raise SystemExit("Use an Apple silicon Mac in a native arm64 shell.")
-    page = assemble_page()
-    app = BUILD / f"{NAME}.app"
-    contents = app / "Contents"
-    resources = contents / "Resources"
-    binary = contents / "MacOS" / "Studio"
-    resources.mkdir(parents=True, exist_ok=True)
-    binary.parent.mkdir(parents=True, exist_ok=True)
-    info = dict(
-        CFBundleName=NAME,
-        CFBundleDisplayName=NAME,
-        CFBundleIdentifier="com.github.xiaofengG0805.Mewtip.CoatStudioBeta",
-        CFBundleVersion="1",
-        CFBundleShortVersionString="0.2.0",
-        CFBundleExecutable=binary.name,
-        CFBundlePackageType="APPL",
-        NSHighResolutionCapable=True,
-        LSMinimumSystemVersion="14.0",
-        CFBundleDevelopmentRegion="zh_CN",
-        NSPrincipalClass="NSApplication",
-        LSMultipleInstancesProhibited=True,
-    )
-    # Reuse the generated paw if present. Building the desktop app is optional.
-    paw = BUILD / "Mewtip.app" / "Contents" / "Resources" / "Paw.icns"
-    if paw.is_file():
-        shutil.copyfile(paw, resources / paw.name)
-        info["CFBundleIconFile"] = paw.name
-
-    (contents / "Info.plist").write_bytes(plistlib.dumps(info))
-    (resources / "Studio.html").write_text(page, encoding="utf-8")
-    for filename in ("LICENSE", "NOTICE.md"):
-        shutil.copyfile(ROOT / filename, resources / filename)
-    subprocess.run([
-        "swiftc", "-target", "arm64-apple-macosx14.0", "-swift-version", "5",
-        "-O", "-module-cache-path", str(BUILD / "CoatStudioCache"),
-        str(HERE / "Vision.swift"), str(HERE / "App.swift"), "-o", str(binary),
-    ], check=True)
-    subprocess.run(["codesign", "--sign", "-", "--force", "--timestamp=none", str(app)], check=True)
-    subprocess.run(["codesign", "--verify", "--deep", "--strict", str(app)], check=True)
-    print(f"Built {app}")
+def swift_paths(paths):
+    """Translate the absolute M/L/H/Q/C/Z subset used by our fixed artwork."""
+    lines = ["// Generated from Web/paths.json. Do not edit.", "import CoreGraphics", "enum CoatPaths {"]
+    for name, svg in paths.items():
+        if not re.fullmatch("[a-zA-Z]+", name):
+            raise ValueError(name)
+        lines.extend([f"    static let {name}: CGPath = {{",
+                      "        let p = CGMutablePath()"])
+        # Every command is explicit, including repeated curves.
+        if not svg.startswith("M") or "Z" in svg[:-1]:
+            raise ValueError(svg)
+        command = svg.rstrip("Z")
+        for op, raw in re.findall(r"([A-Za-z])([^A-Za-z]*)", command):
+            v = [float(n) for n in raw.split()]
+            if len(v) != {"M": 2, "L": 2, "H": 1, "Q": 4, "C": 6}[op]:
+                raise ValueError(svg)
+            if op == "H":
+                v.append(y)
+            y = v[-1]
+            pts = [f"CGPoint(x:{v[i]},y:{v[i+1]})" for i in range(0, len(v), 2)]
+            method = {"M": "move", "H": "addLine", "L": "addLine",
+                      "Q": "addQuadCurve", "C": "addCurve"}[op]
+            args = [f"to:{pts[-1]}"]
+            if op == "C":
+                args.extend([f"control1:{pts[0]}", f"control2:{pts[1]}"])
+            elif op == "Q":
+                args.append(f"control:{pts[0]}")
+            lines.append(f"        p.{method}({', '.join(args)})")
+        lines.append("        p.closeSubpath()")
+        lines.extend(["        return p", "    }()"])
+    return "\n".join(lines + ["}", ""])
 
 
 if __name__ == "__main__":
-    build()
+    if len(sys.argv) != 3:
+        raise SystemExit("Usage: build.py Studio.html CoatPaths.swift")
+    shapes = json.loads(resource("paths.json"))
+    Path(sys.argv[1]).write_text(assemble_page(shapes), encoding="utf-8")
+    Path(sys.argv[2]).write_text(swift_paths(shapes), encoding="utf-8")
