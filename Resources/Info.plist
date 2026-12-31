@@ -7,7 +7,7 @@
 <key>CFBundleName</key><string>Mewtip</string>
 <key>CFBundleDisplayName</key><string>Mewtip</string>
 <key>CFBundleIconFile</key><string>Paw.icns</string>
-<key>CFBundleVersion</key><string>38</string>
+<key>CFBundleVersion</key><string>39</string>
 <key>CFBundleShortVersionString</key><string>0.19.4</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>LSUIElement</key><true/>

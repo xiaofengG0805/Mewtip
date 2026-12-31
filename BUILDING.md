@@ -6,7 +6,7 @@
 
 ## 在 Mac 上编译
 
-使用 Apple 芯片 Mac、macOS 14 或更新版本，在原生 arm64 终端里操作。需要带 Swift 编译器和 macOS SDK 的 Xcode 或 Command Line Tools。构建时还需要 Python 3.9 或更高版本，仅用标准库。本次使用 Apple Swift 6.3.1。没有第三方包依赖。
+在 macOS 14 或更新版本上构建。脚本分别编译 arm64 和 x86_64，再用 lipo 合并为通用应用。需要带 Swift 编译器和 macOS SDK 的 Xcode 或 Command Line Tools。构建时还需要 Python 3.9 或更高版本，仅用标准库。本次使用 Apple Swift 6.3.1。没有第三方包依赖。
 
 如果已解压源码包，进入包含 `build.sh` 的目录，跳过前两行。
 
@@ -24,7 +24,7 @@ zsh build.sh
 
 ## 复测
 
-以下第一条命令运行五组模拟测试，无需启动桌面小猫。后两条命令用于已登录的图形会话，会短暂显示面板或领养动画。自检使用独立偏好，不修改登录项。
+以下第一条命令运行当前终端架构的五组模拟测试，无需启动桌面小猫。后两条命令用于已登录的图形会话，会短暂显示面板或领养动画。自检使用独立偏好，不修改登录项。
 
 ```sh
 zsh Tests/check.sh
@@ -45,7 +45,7 @@ build/Mewtip.app/Contents/MacOS/Mewtip --check-adoption
 | [Desktop.swift](Sources/Desktop.swift) · [SingleInstance.swift](Sources/SingleInstance.swift) | 全屏隐藏、登录设置、重复启动保护 |
 | [Preview.swift](Sources/Preview.swift) | 图标生成、运动回放与自检 |
 
-本版为 0.19.4，构建号 38。自行编译的文件与已发布安装包的校验值可能不同。
+本版为 0.19.4，构建号 39。自行编译的文件与已发布安装包的校验值可能不同。
 
 ## English
 
@@ -53,10 +53,10 @@ The [coat editor beta](Beta/CoatStudio/#english) ships inside Mewtip. The build 
 
 Mewtip was inspired by Bitan Paul’s *Cat Cursor* and modeled on my own black cat.
 
-Use an Apple silicon Mac running macOS 14 or later, a native arm64 shell, and Xcode or Command Line Tools with Swift and the macOS SDK. This release was tested with Apple Swift 6.3.1. No third-party packages are needed.
+The build combines arm64 and x86_64 with lipo. Use macOS 14 or later and Xcode or Command Line Tools with Swift and the macOS SDK. This release was tested with Apple Swift 6.3.1. No third-party packages are needed.
 
 1. Clone the repository or extract the source archive. In the directory containing `build.sh`, run `zsh build.sh`. It checks motion, generates icons and signs the app locally.
 2. Quit any running copy before using `open build/Mewtip.app`. Builds share preferences and a single-instance lock.
 3. Run `zsh Tests/check.sh` for simulated gestures, full-screen rules, display layouts, cross-display feeding and stress tests. For the panel and adoption checks, use the two executable commands above in a logged-in graphical session. Keep the test windows visible. They use isolated preferences.
 
-This source builds Mewtip 0.19.4 (38). Checksums of local builds may differ from the published download.
+This source builds Mewtip 0.19.4 (39). Checksums of local builds may differ from the published download.

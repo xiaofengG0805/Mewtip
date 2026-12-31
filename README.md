@@ -1,7 +1,7 @@
 <p align="center"><img src="media/paw.png" width="78" alt="Mewtip"></p>
 <h1 align="center">Mewtip</h1>
 <p align="center">一只跟着光标跑的 Mac 桌面小猫<br><em>A little cat that follows your Mac cursor.</em></p>
-<p align="center"><a href="https://github.com/xiaofengG0805/Mewtip/releases/download/v0.19.4/Mewtip-0.19.4-macOS-arm64.zip"><strong>下载 Mac 试用版 0.19.4</strong></a> · <a href="INSTALL.md">图文安装与设置</a> · <a href="BUILDING.md">源码与构建</a> · <a href="media/mewtip.mp4">12 秒演示 · MP4</a> · <a href="#english">English</a></p>
+<p align="center"><a href="https://github.com/xiaofengG0805/Mewtip/releases/download/v0.19.4-39/Mewtip-0.19.4-39-macOS-universal.zip"><strong>下载 Mac 通用版 0.19.4（39）</strong></a> · <a href="INSTALL.md">图文安装与设置</a> · <a href="BUILDING.md">源码与构建</a> · <a href="media/mewtip.mp4">12 秒演示 · MP4</a> · <a href="#english">English</a></p>
 
 <p align="center"><a href="media/mewtip.mp4"><img src="media/mewtip.gif" width="900" alt="Mewtip 追随光标、跺脚、被拎起、打滚和吃小鱼干 · 12 秒循环演示"></a></p>
 
@@ -11,9 +11,11 @@
 
 ## 安装
 
-**Apple 芯片 · macOS 14 或更高版本 · 中文界面**
+**Apple 芯片与 Intel Mac · macOS 14 或更高版本 · 中文界面**
 
-1. [下载 Mewtip 0.19.4](https://github.com/xiaofengG0805/Mewtip/releases/download/v0.19.4/Mewtip-0.19.4-macOS-arm64.zip)，解压后把 `Mewtip.app` 拖进「应用程序」。升级时先退出旧版，再替换应用。[发行页](https://github.com/xiaofengG0805/Mewtip/releases/tag/v0.19.4)提供更新说明和 SHA-256 校验值。
+同一个安装包适用于两种芯片。Intel 版本已通过 Rosetta 自检，尚未在 Intel 真机上验证。
+
+1. [下载 Mewtip 0.19.4（39）](https://github.com/xiaofengG0805/Mewtip/releases/download/v0.19.4-39/Mewtip-0.19.4-39-macOS-universal.zip)，解压后把 `Mewtip.app` 拖进「应用程序」。升级时先退出旧版，再替换应用。[发行页](https://github.com/xiaofengG0805/Mewtip/releases/tag/v0.19.4-39)提供更新说明和 SHA-256 校验值。
 2. 从「应用程序」打开 Mewtip，选花色、起名字，点「领养它」。默认设置就能用。
 3. 点屏幕顶部的爪印 →「打开面板…」。Mewtip 常驻菜单栏，Dock 里没有图标。再次打开应用也能回到面板。
 
@@ -68,11 +70,11 @@ Mewtip 用 Swift 和 AppKit 编写。想看看它怎么跑起来，可以从[动
 
 [Illustrated setup guide](INSTALL.md#english) · [Watch the 12-second cursor demo](media/mewtip.mp4) · [See five interactions](media/play.mp4)
 
-Mewtip is a little desktop cat for **Apple silicon Macs running macOS 14 or later**. Move your pointer and your cat trots after it. Take a break and it might stretch, groom a paw or curl up for a nap. Pick one of six coats and three follow speeds. Your pointer stays visible and your clicks still reach the app you’re using.
+Mewtip is a little desktop cat for **Apple silicon or Intel Macs running macOS 14 or later**. Move your pointer and your cat trots after it. Take a break and it might stretch, groom a paw or curl up for a nap. Pick one of six coats and three follow speeds. Your pointer stays visible and your clicks still reach the app you’re using.
 
 Mewtip was inspired by Bitan Paul’s *Cat Cursor* and modeled on my own black cat.
 
-[Download Mewtip 0.19.4](https://github.com/xiaofengG0805/Mewtip/releases/download/v0.19.4/Mewtip-0.19.4-macOS-arm64.zip), unzip the file, then drag `Mewtip.app` to Applications. If upgrading, quit the previous version before replacing it. Choose a coat and a name when you first launch it. Click the menu bar paw → 打开面板… to open the control panel. The interface is in Chinese.
+[Download Mewtip 0.19.4 (39) Universal](https://github.com/xiaofengG0805/Mewtip/releases/download/v0.19.4-39/Mewtip-0.19.4-39-macOS-universal.zip), unzip the file, then drag `Mewtip.app` to Applications. If upgrading, quit the previous version before replacing it. Choose a coat and a name when you first launch it. Click the menu bar paw → 打开面板… to open the control panel. The interface is in Chinese. The Intel build was tested under Rosetta only.
 
 - **外观** lets you rename your cat, change its coat and size, and preview an animation. Use the palette button to switch themes.
 - **跟随与互动** lets you preview each follow speed, customize mouse gestures, and adjust sound volume. Sounds are off by default. Open 登录与全屏 to enable launch at login or change when your cat hides in full screen.

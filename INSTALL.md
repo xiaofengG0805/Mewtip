@@ -1,14 +1,16 @@
 # Mewtip 安装与首次设置
 
-[下载 Mac 版 0.19.4](https://github.com/xiaofengG0805/Mewtip/releases/download/v0.19.4/Mewtip-0.19.4-macOS-arm64.zip) · [首次打开被拦截](#首次打开被拦截) · [找到控制面板](#找到控制面板) · [常用设置](#常用设置) · [English](#english)
+[下载 Mac 通用版 0.19.4（39）](https://github.com/xiaofengG0805/Mewtip/releases/download/v0.19.4-39/Mewtip-0.19.4-39-macOS-universal.zip) · [首次打开被拦截](#首次打开被拦截) · [找到控制面板](#找到控制面板) · [常用设置](#常用设置) · [English](#english)
 
-**Apple 芯片 Mac · macOS 14 或更高版本 · 中文界面**
+**Apple 芯片与 Intel Mac · macOS 14 或更高版本 · 中文界面**
 
-不确定机型？点屏幕左上角的苹果菜单 →「关于本机」，确认[是否搭载 Apple 芯片](https://support.apple.com/zh-cn/116943)，并查看 macOS 版本。当前安装包不支持 Intel Mac。
+同一个安装包适用于两种芯片。Intel 版本已通过 Rosetta 自检，尚未在 Intel 真机上验证。
+
+不确定机型？点屏幕左上角的苹果菜单 →「关于本机」，查看芯片或处理器以及 macOS 版本。
 
 ## 安装或升级
 
-1. 从[项目发行页](https://github.com/xiaofengG0805/Mewtip/releases/tag/v0.19.4)下载 **`Mewtip-0.19.4-macOS-arm64.zip`**。安装只需要这一个文件，带 `source` 的源码包可以跳过。
+1. 从[项目发行页](https://github.com/xiaofengG0805/Mewtip/releases/tag/v0.19.4-39)下载 **`Mewtip-0.19.4-39-macOS-universal.zip`**。安装只需要这一个文件，带 `source` 的源码包可以跳过。
 2. 双击 ZIP 解压，把 **Mewtip.app** 拖到「访达」侧栏的「应用程序」。如果已自动解压，直接拖动应用即可。
 3. 在「应用程序」里双击 **Mewtip**。看到小猫就可以直接[领养](#领养小猫)。
 
@@ -29,12 +31,12 @@
 保留原始 ZIP。如果它在「下载」文件夹里且没有改名，打开 Mac 的「终端」，粘贴下面这行并按回车。它只读取文件并计算校验值。
 
 ```sh
-shasum -a 256 "$HOME/Downloads/Mewtip-0.19.4-macOS-arm64.zip"
+shasum -a 256 "$HOME/Downloads/Mewtip-0.19.4-39-macOS-universal.zip"
 ```
 
 如果 ZIP 放在其他位置，输入 `shasum -a 256` 后加一个空格，把 ZIP 拖进终端窗口，再按回车。
 
-输出开头的 64 位字符应与[发行页](https://github.com/xiaofengG0805/Mewtip/releases/tag/v0.19.4)中 **macOS-arm64.zip** 的 SHA-256 完全一致。校验值不符或来源不明时，请停止安装。校验只能确认文件与发布包一致。
+输出开头的 64 位字符应与[发行页](https://github.com/xiaofengG0805/Mewtip/releases/tag/v0.19.4-39)中 **macOS-universal.zip** 的 SHA-256 完全一致。校验值不符或来源不明时，请停止安装。校验只能确认文件与发布包一致。
 
 </details>
 
@@ -97,7 +99,7 @@ shasum -a 256 "$HOME/Downloads/Mewtip-0.19.4-macOS-arm64.zip"
 
 ## English
 
-1. On an **Apple silicon Mac running macOS 14 or later**, [download the app ZIP](https://github.com/xiaofengG0805/Mewtip/releases/download/v0.19.4/Mewtip-0.19.4-macOS-arm64.zip). Quit any older copy first. Unzip, drag Mewtip to Applications and launch it there.
-2. This ad hoc signed preview is not notarized by Apple and has not been tested on another Mac. Stop if macOS reports damage or malware. If macOS only says it cannot verify the developer or check the app, first verify the source and compare the ZIP’s SHA-256 with the [release](https://github.com/xiaofengG0805/Mewtip/releases/tag/v0.19.4). If you trust the app and choose to proceed, follow [Apple’s instructions](https://support.apple.com/en-us/102445) under **System Settings → Privacy & Security → Security → Open Anyway** for Mewtip.
+1. On **macOS 14 or later (Apple silicon or Intel)**, [download the app ZIP](https://github.com/xiaofengG0805/Mewtip/releases/download/v0.19.4-39/Mewtip-0.19.4-39-macOS-universal.zip). Quit any older copy first. Unzip, drag Mewtip to Applications and launch it there.
+2. This ad hoc signed preview is not notarized by Apple and has only been tested on Apple silicon, including the Intel build under Rosetta. Stop if macOS reports damage or malware. If macOS only says it cannot verify the developer or check the app, first verify the source and compare the ZIP’s SHA-256 with the [release](https://github.com/xiaofengG0805/Mewtip/releases/tag/v0.19.4-39). If you trust the app and choose to proceed, follow [Apple’s instructions](https://support.apple.com/en-us/102445) under **System Settings → Privacy & Security → Security → Open Anyway** for Mewtip.
 3. Pick a coat and a name, then click **领养它**. Mewtip lives in the menu bar. Click the paw → **打开面板…** to open the panel. Open **跟随与互动** for speed, gestures and sound, then **登录与全屏** for login and full-screen options. Sound and launch at login are off by default.
 4. Under **外观 → 花色定制** (beta), choose a photo or start manually. Click **就用这只** to apply the design to your desktop cat. Mewtip keeps one design on this Mac. You can select **我的猫** or reopen the editor and click **编辑我的猫**. The photo and unapplied changes are discarded when the editor closes.
